@@ -1,0 +1,25 @@
+name: Verify Poseidon2-64 Erasure Suite
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check toolchain versions
+        run: |
+          python3 --version
+          g++ --version
+
+      - name: Run Python and C++17 verification suite
+        run: |
+          cd code
+          make all

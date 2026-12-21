@@ -1,0 +1,149 @@
+==============================================================================
+SECTION 1: OFFICIAL SPECIFICATION & KAT VERIFICATION (HorizenLabs & Plonky3)
+==============================================================================
+  [PASS] Plonky3 Goldilocks t=8 official KAT (input=[0..7]): EXACT MATCH
+         out[0..3] = ['0x020cf04a1b214d14', '0x84e14aaaeacaed25', '0x1ae0f640e81c7457', '0xa4d204cbaeb0d8a5']
+  [PASS] HorizenLabs Goldilocks t=12 official KAT (input=[0..11]): EXACT MATCH
+         out[0..3] = ['0x01eaef96bdf1c0c1', '0x1f0d2cc525b2540c', '0x6282c1dfe1e0358d', '0xe780d721f698e1e6']
+  [INFO] HorizenLabs Goldilocks t=8 (RF=8, RP=22) on [0..7]:
+         out[0..3] = ['0xc5fb1cfe0b4697bb', '0x4a4a32ff849af473', '0xd2fd266077f8efba', '0xf4ad9b74e833916d']
+  [PASS] [HL] Rust external_linear_t4k == [[2 M4, M4], [M4, 2 M4]]
+  [PASS] [P3] Rust external_linear_t4k == [[2 M4, M4], [M4, 2 M4]]
+  [PASS] [P3] MATRIX_DIAG_8_GOLDILOCKS == [-2, 1, 2, 1/2, 3, -1/2, -3, -4] mod p
+
+==============================================================================
+SECTION 2: THEOREM 1 — ZERO-DOF FINAL-ROUND ERASURE (t = 8 Tr_4, CICO-4, t = 2)
+==============================================================================
+  lambda = (-2)^(1/7) mod p = 0xff7fffff00000001  (lambda^7 + 2 == 0: True)
+  [PASS] [HL] t=8 Tr_4 & CICO-4 (Last_4) exact zero-DoF erasure with official RC_final
+  [PASS] [P3] t=8 Tr_4 & CICO-4 (Last_4) exact zero-DoF erasure with official RC_final
+  [PASS] [t=2] Poseidon2 CICO-1 (RF=4, RP=1): raw deg = 16807 (7^5) -> erased deg = 2401 (7^4)
+
+==============================================================================
+SECTION 3: THEOREM 2 — SIMULTANEOUS FRONT+BACK ERASURE & MODE BOUNDARIES
+==============================================================================
+  [PASS] [HL] det(3*M4^2[0:2,2:4]) = 54 (over Z), singular 2x2 submatrices: 0/36, det(3*M4^2[0:3,1:4]) = 81216
+  [PASS] [P3] det(3*M4^2[0:2,2:4]) = 504 (over Z), singular 2x2 submatrices: 0/36, det(3*M4^2[0:3,1:4]) = 5454
+  [PASS] [HL] RF=4, RP=1 arb h: deg(r0,r1)=(343,343) [7^3], deg(lanes 2,3)=(2401,2401) [7^4], FF proj[0:2]==0, no-FF arb h fails (deg=2401)
+  [PASS] [P3] RF=4, RP=1 arb h: deg(r0,r1)=(343,343) [7^3], deg(lanes 2,3)=(2401,2401) [7^4], FF proj[0:2]==0, no-FF arb h fails (deg=2401)
+  [3C] Exact bivariate resultant deg(Res_X(r0, r1)) for arbitrary h != h* (p = 65537):
+       [PASS] [HL] RF=2, RP=0: deg_X=1, exact deg(Res_X)=1 (expected 1)
+       [PASS] [HL] RF=2, RP=1: deg_X=7, exact deg(Res_X)=7 (expected 7)
+       [PASS] [HL] RF=4, RP=0: deg_X=49, exact deg(Res_X)=2401 (expected 2401)
+       [PASS] [P3] RF=2, RP=0: deg_X=1, exact deg(Res_X)=1 (expected 1)
+       [PASS] [P3] RF=2, RP=1: deg_X=7, exact deg(Res_X)=7 (expected 7)
+       [PASS] [P3] RF=4, RP=0: deg_X=49, exact deg(Res_X)=2401 (expected 2401)
+  [PASS] [1-blk Sponge] IV=0: 0 front skips (all 4 K_i != 0); back-erased deg = 2401 vs raw 16807
+  [PASS] [2-blk Sponge] Capacity s with (-3 M4 s + C0t - 2 C0b)[0:2]==0 => Block-2 Front+Back deg = 343 (7^3)
+
+==============================================================================
+SECTION 4: THEOREM 3 & EXACT ePrint 2026/1905 COMPLEXITY / SOTA AUDIT
+==============================================================================
+  [4A] Reproducing ALL 6 columns of ePrint 2026/1905 Table 2 (RF=8, t=8, rf_rem=7, w=2.81):
+       sec=128, d=3, RP_full=41: T2=151 vs Eq1=151.8 | maxRP: T2=32 == Eq1=32 [EXACT]
+       sec=128, d=5, RP_full=27: T2=162 vs Eq1=161.9 | maxRP: T2=18 == Eq1=18 [EXACT]
+       sec=128, d=7, RP_full=22: T2=169 vs Eq1=169.6 | maxRP: T2=13 == Eq1=13 [EXACT]
+       sec=256, d=3, RP_full=84: T2=265 vs Eq1=265.7 | maxRP: T2=80 == Eq1=80 [EXACT]
+       sec=256, d=5, RP_full=57: T2=278 vs Eq1=278.2 | maxRP: T2=51 == Eq1=51 [EXACT]
+       sec=256, d=7, RP_full=50: T2=300 vs Eq1=300.6 | maxRP: T2=40 == Eq1=40 [EXACT]
+  [4B] Reproducing ALL 5 rows of ePrint 2026/1905 Table 3 (RF=2, d=3, 0 skips, w=2.81):
+       RP=4: T3=(GB:35, Ev:30, Vil:27) | Eq1=(GB:35.6, Ev:30.4, Vil:28.0)
+       RP=5: T3=(GB:40, Ev:34, Vil:31) | Eq1=(GB:40.1, Ev:34.1, Vil:31.0)
+       RP=6: T3=(GB:44, Ev:37, Vil:34) | Eq1=(GB:44.5, Ev:37.7, Vil:34.0)
+       RP=7: T3=(GB:48, Ev:41, Vil:37) | Eq1=(GB:49.0, Ev:41.3, Vil:36.9)
+       RP=8: T3=(GB:53, Ev:44, Vil:39) | Eq1=(GB:53.4, Ev:44.8, Vil:39.8)
+
+  [4C] Corrected SOTA Comparison for Poseidon2-64 (t=8, alpha=7, Goldilocks):
+    --- Exact 2026/1905 Eq.(1) [M=n lg n lg lg n] ---
+      w=2.81:
+        256b Collision (RF=8, <2^128) [Comp/TruncPerm/2-blk]: Base RP<=-1 (129.0b) -> Ours RP<= 1 (125.9b, Delta=+2) | 2-blk Perm-1 Villard = 2^77.6
+        256b Collision (RF=6, <2^128) [Comp/TruncPerm/2-blk]: Base RP<= 3 (127.7b) -> Ours RP<= 4 (124.6b, Delta=+1)
+        256b Preimage  (RF=8, <2^256) [FF Comp, arb. h]:      Base RP<=13 (255.1b) -> Ours RP<=14 (252.2b, Delta=+1, ~203.8x faster)
+      w=2.00:
+        256b Collision (RF=8, <2^128) [Comp/TruncPerm/2-blk]: Base RP<= 0 (126.1b) -> Ours RP<= 2 (127.5b, Delta=+2) | 2-blk Perm-1 Villard = 2^78.4
+        256b Collision (RF=6, <2^128) [Comp/TruncPerm/2-blk]: Base RP<= 3 (124.5b) -> Ours RP<= 5 (125.9b, Delta=+2)
+        256b Preimage  (RF=8, <2^256) [FF Comp, arb. h]:      Base RP<=15 (255.7b) -> Ours RP<=16 (252.7b, Delta=+1, ~154.0x faster)
+    --- Zero-Polylog Asymptotic [delta^(1-1/w) D_I] ---
+      w=2.81:
+        256b Collision (RF=8, <2^128) [Comp/TruncPerm/2-blk]: Base RP<= 2 (125.2b) -> Ours RP<= 4 (127.0b, Delta=+2) | 2-blk Perm-1 Villard = 2^77.8
+        256b Collision (RF=6, <2^128) [Comp/TruncPerm/2-blk]: Base RP<= 5 (124.2b) -> Ours RP<= 7 (126.0b, Delta=+2)
+        256b Preimage  (RF=8, <2^256) [FF Comp, arb. h]:      Base RP<=16 (253.8b) -> Ours RP<=18 (255.6b, Delta=+2, ~171.6x faster)
+      w=2.00:
+        256b Collision (RF=8, <2^128) [Comp/TruncPerm/2-blk]: Base RP<= 3 (125.8b) -> Ours RP<= 5 (127.2b, Delta=+2) | 2-blk Perm-1 Villard = 2^77.2
+        256b Collision (RF=6, <2^128) [Comp/TruncPerm/2-blk]: Base RP<= 6 (124.4b) -> Ours RP<= 8 (125.8b, Delta=+2)
+        256b Preimage  (RF=8, <2^256) [FF Comp, arb. h]:      Base RP<=18 (252.9b) -> Ours RP<=20 (254.3b, Delta=+2, ~129.6x faster)
+
+  [4D] Graeffe Bounds (Exact 2026/1905 Guess & Solve formula), CICO-4, and t = 2:
+       1-blk Sponge base (0 skip)              : 2^96*Graeffe RP<=-1 (RP=0: 2^131.5) | 2^192*Graeffe RP<= 9 (at max: 2^254.6)
+       1-blk Sponge OURS / Comp base (1 skip)  : 2^96*Graeffe RP<=-1 (RP=0: 2^128.4) | 2^192*Graeffe RP<=10 (at max: 2^254.6)
+       Comp & 2-blk Sponge OURS (2 skips)      : 2^96*Graeffe RP<= 0 (RP=0: 2^125.3) | 2^192*Graeffe RP<=11 (at max: 2^254.6)
+       CICO-4 (t=8, Last_4=0): -1 full round => GB speedup 7^(4*2.81) = 2^31.6x; Villard speedup ~201.2x
+       Poseidon2 (t=2, CICO-1): -1 full round => alpha^1 = 7x univariate degree drop (or 5x for BLS12-381 alpha=5)
+
+==============================================================================
+SECTION 5: CONCRETE PURE-SPEC GOLDILOCKS DEMOS (OFFICIAL GRAIN LFSR RC)
+==============================================================================
+  [PASS] [Plonky3 | RF=2, RP=1, INIT[0]+FIN[0]] 256-bit COLLISION (2 roots, deg 7):
+         x1[4..7] = ['0xa3371c384aa88ac0', '0xdc500023fd4829d4', '0xa4c4f044ebfdbe88', '0x625258d40eaa137a']
+         x2[4..7] = ['0x92e877b54537b4c2', '0xf65c372251b27a25', '0xdc0006bfced6b7fd', '0xe45d4b5dcacea02e']
+         C_ff(x1)==C_ff(x2)==h* AND C_no_ff(x1)==C_no_ff(x2)==0^4: True
+  [PASS] [HL | RF=2, RP=1, arb h] 128-bit projected preimage (deg 7): M4^-1(C_ff(x)-h)[0:2] == [0, 0]
+  [PASS] [P3 | RF=2, RP=1, arb h] 128-bit projected preimage (deg 7): M4^-1(C_ff(x)-h)[0:2] == [0, 0]
+  [PASS] [HorizenLabs | RF=2, RP=2, INIT[0]+FIN[3]] 3-WAY 256-BIT MULTICOLLISION (deg 49, 73.1ms):
+         x1[4..7] = ['0xe18ef9cf3b667a30', '0x3779d25ae14701aa', '0x5d8e21d2d4bfeaa4', '0x4c98eb35d2c30cb0']
+         x2[4..7] = ['0xae833b84be414c08', '0xaa3f7a0df837e537', '0x4ecc9396934cbf0b', '0xe5a19c610bc56eab']
+         x3[4..7] = ['0xed5e848f7934c5fb', '0x0c46c3a5d713431b', '0xf59bd33f5dd00a92', '0x7cd6aaff9dbf154b']
+  [PASS] [Plonky3     | RF=2, RP=2, INIT[0]+FIN[3]] 256-bit preimage (1 root, deg 49, 71.5ms):
+         x1[4..7] = ['0x656f341dc3d3dc42', '0x574d834954cf34dd', '0x33ed841fd4007aff', '0x825b1a1350689769']
+  [PASS] [HorizenLabs | RF=2, RP=3, INIT[0]+FIN[3]] 5-ROUND 256-BIT COLLISION (deg 343, 4.09s):
+         h*       = ['0xdafafcff61516f2d', '0x499710a33b5bdc0a', '0x1c508142a022f419', '0x484ffbecfa5df688']
+         x1[4..7] = ['0xfa559a5f47c6adcd', '0x8d9c7fe1215bc895', '0xb63a86259c1fe3d8', '0x46acdaf04d07388a']
+         x2[4..7] = ['0xc0bc57d5bee534c8', '0xb31de6a5c7d53f28', '0x33d84702b6d43f28', '0xc321c44a3f37c5d7']
+         C_ff(x1)==C_ff(x2)==h* AND C_no_ff(x1)==C_no_ff(x2)==0^4: True
+  [PASS] [Plonky3     | RF=2, RP=3, INIT[0]+FIN[3]] 5-ROUND 256-BIT COLLISION (deg 343, 4.11s):
+         h*       = ['0x13787609c8288f9c', '0xfddd76a0f67eb790', '0x2e11f396969f0773', '0xf0ad96f30aeaba7a']
+         x1[4..7] = ['0x6271271fcdb6114e', '0x99c07f7a9663725c', '0x42336679005d6b48', '0x0d8dfd572d163675']
+         x2[4..7] = ['0x818eb8efe8fe95b9', '0xdfb75bd75412fcb6', '0x12e55864569d6950', '0x30d6e947e5aac542']
+         C_ff(x1)==C_ff(x2)==h* AND C_no_ff(x1)==C_no_ff(x2)==0^4: True
+  [5D] Independent Python cross-verification of C++ RF=4, RP in {0,1} arbitrary-h witnesses:
+       [PASS] [HL | RF=4, RP=0] M4^-1(C_ff(x) - h) = [0, 0, 0xf620dd565db5f41f, 0x381a477b7d85afc0]
+       [PASS] [P3 | RF=4, RP=0] M4^-1(C_ff(x) - h) = [0, 0, 0x20575f6794845227, 0x1f952f6ef43c9ffd]
+       [PASS] [HL | RF=4, RP=1] M4^-1(C_ff(x) - h) = [0, 0, 0x0fd0aac9d1f0c549, 0xe669a036321f7e2b]
+       [PASS] [P3 | RF=4, RP=1] M4^-1(C_ff(x) - h) = [0, 0, 0x332241c88f7e33b9, 0x12c87b478440578c]
+
+==============================================================================
+SECTION 6: COUNTERMEASURE AUDIT (M_4 (x) P_2 vs STRIDED TRUNCATION)
+==============================================================================
+  [PASS] [HL] M_4 (x) P_2 contiguous Tr_4 min Hamming weight = 3 (blocks 2-term erasure); strided (y0,y2,y4,y6) == [0,0,0,0]: True (remains vulnerable)
+  [PASS] [P3] M_4 (x) P_2 contiguous Tr_4 min Hamming weight = 3 (blocks 2-term erasure); strided (y0,y2,y4,y6) == [0,0,0,0]: True (remains vulnerable)
+
+==============================================================================
+ALL VERIFICATION CHECKS PASSED IN 50.49s.
+==============================================================================
+
+==============================================================================
+C++17 GOLDILOCKS BIVARIATE RESULTANT SOLVER (THEOREM 2 ARBITRARY TARGET h)
+Pure HorizenLabs & Pure Plonky3 | Official Unmodified Grain LFSR Constants
+==============================================================================
+
+[HorizenLabs | RF=4, RP=0] EXACT deg_X=49, deg(Res_X)=2401 (trial=1, 1 roots, 0.80s)
+  Target h  = [0x0123456789abcdef, 0xfedcba9876543210, 0x0011223344556677, 0x8899aabbccddeeff]
+  Witness x = [0x98744c073be6cf58, 0x432787c2df9cd0a4, 0xa88d5d799bb2e233, 0xeccb18d8baf2cc26, 0xd5edda3e5b759f88, 0x5fb0035f54c57f9d, 0x186a964c97384d9f, 0x172451e2ae2ba216]
+  M4^{-1}(C_ff(x) - h) = [0x0000000000000000, 0x0000000000000000, 0xf620dd565db5f41f, 0x381a477b7d85afc0]  -> VERIFIED 128-bit projected preimage!
+
+[Plonky3 | RF=4, RP=0] EXACT deg_X=49, deg(Res_X)=2401 (trial=2, 1 roots, 1.60s)
+  Target h  = [0x0123456789abcdef, 0xfedcba9876543210, 0x0011223344556677, 0x8899aabbccddeeff]
+  Witness x = [0xa5e1ea9f48cb7b4d, 0x47c2cf3440bd3cc2, 0x9c395a2a7c0fbfe5, 0x80033d7b45789b0f, 0x42e50dcab217514d, 0xacb0dcfa40591b23, 0x5ed21b64fcda3214, 0x26f8003067547084]
+  M4^{-1}(C_ff(x) - h) = [0x0000000000000000, 0x0000000000000000, 0x20575f6794845227, 0x1f952f6ef43c9ffd]  -> VERIFIED 128-bit projected preimage!
+
+[HorizenLabs | RF=4, RP=1] EXACT deg_X=343, deg(Res_X)=16807 (trial=3, 2 roots, 72.63s)
+  Target h  = [0x0123456789abcdef, 0xfedcba9876543210, 0x0011223344556677, 0x8899aabbccddeeff]
+  Witness x = [0x98744c073be6cf58, 0x432787c2df9cd0a4, 0xa88d5d799bb2e233, 0xeccb18d8baf2cc26, 0x3cb17a80129e7f55, 0xa6bdc4416e2afbfd, 0x2b6727f6cd84f7d6, 0x982e609567362140]
+  M4^{-1}(C_ff(x) - h) = [0x0000000000000000, 0x0000000000000000, 0x0fd0aac9d1f0c549, 0xe669a036321f7e2b]  -> VERIFIED 128-bit projected preimage!
+
+[Plonky3 | RF=4, RP=1] EXACT deg_X=343, deg(Res_X)=16807 (trial=1, 1 roots, 24.25s)
+  Target h  = [0x0123456789abcdef, 0xfedcba9876543210, 0x0011223344556677, 0x8899aabbccddeeff]
+  Witness x = [0xa5e1ea9f48cb7b4d, 0x47c2cf3440bd3cc2, 0x9c395a2a7c0fbfe5, 0x80033d7b45789b0f, 0xce0b7a77fcc63c61, 0x2a874669f2d60eae, 0x88935b7297fd7109, 0x0272886d507df6a6]
+  M4^{-1}(C_ff(x) - h) = [0x0000000000000000, 0x0000000000000000, 0x332241c88f7e33b9, 0x12c87b478440578c]  -> VERIFIED 128-bit projected preimage!
+
+ALL 4 HIGH-ROUND GOLDILOCKS ARBITRARY-TARGET DEMOS VERIFIED BIT-FOR-BIT.

@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.pyo
+*.aux
+*.log
+*.out
+*.blg
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.toc
+code/solve_rf4_goldilocks
+.DS_Store
