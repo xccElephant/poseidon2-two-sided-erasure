@@ -1,33 +1,19 @@
-#!/usr/bin/env python3
 """
-Pure-specification Goldilocks Poseidon2 reference implementations for:
-  1. HorizenLabs poseidon2 (ePrint 2023/323, poseidon2_instance_goldilocks.rs):
-       - External 4x4 MDS: HLMDSMat4 = [[5,7,1,3],[4,6,1,1],[1,3,5,7],[1,1,4,6]]
-       - Internal M_I = 11^T + diag(MAT_DIAG8_M_1)
-       - Feed-forward compression: C(x) = Tr_4(P(x) + x)
-  2. Plonky3 p3-goldilocks (goldilocks/src/poseidon2.rs, poseidon2/src/external.rs):
-       - External 4x4 MDS: MDSMat4 = [[2,3,1,1],[1,2,3,1],[1,1,2,3],[3,1,1,2]]
-       - Internal M_I = 11^T + diag(-2, 1, 2, 1/2, 3, -1/2, -3, -4)
-       - Non-feed-forward TruncatedPermutation: Tr_4(P(x))
-       - PaddingFreeSponge / Pad10Sponge: rate = state[0..4], capacity = state[4..8]
-  3. Width-2 Poseidon2 (t = 2, M_E = [[2, 1], [1, 2]], M_I = [[2, 1], [1, 3]]).
-
-Both HorizenLabs and Plonky3 use identical Grain LFSR round constants for
-Goldilocks t = 8 (field_type=1, alpha=7, n=64, t=8, R_F=8, R_P=22).
+Pure-specification Poseidon2-64 (Goldilocks, t = 8 & t = 12 KAT) and Width-2 (t = 2)
+reference implementations for HorizenLabs and Plonky3.
 
 Author: Chucheng Xiang <xcc2020@mail.ustc.edu.cn> (ORCID: 0009-0000-3310-5528)
 """
 
 import math
 
+from .linalg import inv_mod, mat_inv
+
 P_GOLD = (1 << 64) - (1 << 32) + 1  # 0xFFFFFFFF00000001
 ALPHA_GOLD = 7
 ALPHA_INV_GOLD = pow(ALPHA_GOLD, -1, P_GOLD - 1)
 LAMBDA_GOLD = pow((-2) % P_GOLD, ALPHA_INV_GOLD, P_GOLD)
 
-# ============================================================================
-# Official 4x4 MDS matrices
-# ============================================================================
 HL_M4 = [
     [5, 7, 1, 3],
     [4, 6, 1, 1],
@@ -42,10 +28,7 @@ P3_M4 = [
     [3, 1, 1, 2],
 ]
 
-# ============================================================================
-# Official internal diagonals M_I - 11^T for Goldilocks t = 8
-# ============================================================================
-# From HorizenLabs/poseidon2/plain_implementations/src/poseidon2/poseidon2_instance_goldilocks.rs
+# Official HorizenLabs internal diagonal MAT_DIAG8_M_1
 HL_DIAG8_M_1 = [
     0xa98811a1fed4e3a5,
     0x1cc48b54f377e2a0,
@@ -57,7 +40,7 @@ HL_DIAG8_M_1 = [
     0x3f7af9125da962fe,
 ]
 
-# From Plonky3/Plonky3/goldilocks/src/poseidon2.rs: [-2, 1, 2, 1/2, 3, -1/2, -3, -4] mod P_GOLD
+# Official Plonky3 internal diagonal [-2, 1, 2, 1/2, 3, -1/2, -3, -4] mod P_GOLD
 P3_DIAG8_M_1 = [
     0xfffffffeffffffff,
     0x0000000000000001,
@@ -69,10 +52,7 @@ P3_DIAG8_M_1 = [
     0xfffffffefffffffd,
 ]
 
-# ============================================================================
 # Official Grain LFSR round constants for Goldilocks t = 8 (R_F = 8, R_P = 22)
-# Identical bit-for-bit in HorizenLabs RC8 and Plonky3 GOLDILOCKS_POSEIDON2_RC_8_*
-# ============================================================================
 OFFICIAL_RC8_EXT_INIT = [
     [
         0xdd5743e7f2a5a5d9, 0xcb3a864e58ada44b, 0xffa2449ed32f8cdc, 0x42025f65d6bd13ee,
@@ -120,17 +100,13 @@ OFFICIAL_RC8_EXT_FINAL = [
     ],
 ]
 
-# ============================================================================
-# Official KAT vectors from Plonky3 (t = 8) and HorizenLabs (t = 12)
-# ============================================================================
-# Plonky3 goldilocks/src/poseidon2.rs :: test_default_goldilocks_poseidon2_width_8
+# Official KAT vectors
 PLONKY3_KAT_T8_INPUT = [0, 1, 2, 3, 4, 5, 6, 7]
 PLONKY3_KAT_T8_EXPECTED = [
     0x020cf04a1b214d14, 0x84e14aaaeacaed25, 0x1ae0f640e81c7457, 0xa4d204cbaeb0d8a5,
     0x0cf637b627b3a7ff, 0x788d304d948b486b, 0x7327133ea1949af4, 0xf415abb924da395b,
 ]
 
-# HorizenLabs poseidon2.rs :: poseidon2_tests_goldilocks::kats (t = 12)
 HL_DIAG12_M_1 = [
     0xc3b6c08e23ba9300, 0xd84b5de94a324fb6, 0x0d0c371c5b35b84f, 0x7964f570e7188037,
     0x5daf18bbd996604b, 0x6743bc47b9595257, 0x5528b9362c59bb70, 0xac45e25b7127b68b,
@@ -180,44 +156,7 @@ HL_KAT_T12_EXPECTED = [
 ]
 
 
-# ============================================================================
-# Modular linear algebra utilities
-# ============================================================================
-def inv_mod(a, p):
-    return pow(a % p, -1, p)
-
-
-def mv(M, v, p):
-    return [sum(M[i][j] * v[j] for j in range(len(v))) % p for i in range(len(M))]
-
-
-def mm(A, B, p):
-    n, m, k = len(A), len(B[0]), len(B)
-    return [[sum(A[i][r] * B[r][j] for r in range(k)) % p for j in range(m)] for i in range(n)]
-
-
-def minv(M, p):
-    n = len(M)
-    A = [[M[i][j] % p for j in range(n)] + [1 if i == j else 0 for j in range(n)] for i in range(n)]
-    for c in range(n):
-        piv = next((r for r in range(c, n) if A[r][c] != 0), None)
-        if piv is None:
-            raise ValueError("Matrix is singular")
-        A[c], A[piv] = A[piv], A[c]
-        iv = inv_mod(A[c][c], p)
-        A[c] = [(x * iv) % p for x in A[c]]
-        for r in range(n):
-            if r != c and A[r][c]:
-                f = A[r][c]
-                A[r] = [(A[r][j] - f * A[c][j]) % p for j in range(2 * n)]
-    return [row[n:] for row in A]
-
-
-# ============================================================================
-# Faithful Rust-transcribed linear layers
-# ============================================================================
-def apply_hl_mat4(chunk, p):
-    """Exact transcription of HorizenLabs matmul_m4."""
+def apply_hl_mat4(chunk, p: int):
     x0, x1, x2, x3 = [v % p for v in chunk]
     t0 = (x0 + x1) % p
     t1 = (x2 + x3) % p
@@ -230,8 +169,7 @@ def apply_hl_mat4(chunk, p):
     return [t6, t5, t7, t4]
 
 
-def apply_p3_mat4(chunk, p):
-    """Exact transcription of Plonky3 MDSMat4 apply_mat4."""
+def apply_p3_mat4(chunk, p: int):
     x0, x1, x2, x3 = [v % p for v in chunk]
     t01 = (x0 + x1) % p
     t23 = (x2 + x3) % p
@@ -245,52 +183,50 @@ def apply_p3_mat4(chunk, p):
     return [y0, y1, y2, y3]
 
 
-def external_linear_t4k(state, variant, p):
-    """External linear layer M_E = circ(2 M_4, M_4, ..., M_4) for t in {8, 12, ...}."""
+def external_linear_t4k(state, variant: str, p: int):
     fn4 = apply_hl_mat4 if variant == "hl" else apply_p3_mat4
     t = len(state)
     t4 = t // 4
     out = []
     for j in range(t4):
-        out.extend(fn4(state[4 * j: 4 * (j + 1)], p))
+        out.extend(fn4(state[4 * j : 4 * (j + 1)], p))
     sums = [sum(out[4 * j + l] for j in range(t4)) % p for l in range(4)]
     return [(out[i] + sums[i % 4]) % p for i in range(t)]
 
 
-def internal_linear(state, diag_m_1, p):
-    """Internal linear layer M_I = 11^T + diag(diag_m_1)."""
+def internal_linear(state, diag_m_1, p: int):
     s = sum(state) % p
     return [(s + diag_m_1[i] * state[i]) % p for i in range(len(state))]
 
 
-def official_rc8_slice(RF, RP, final_align="end"):
-    """
-    Slice official Grain LFSR round constants for reduced-round (RF, RP) Poseidon2-64 (t = 8).
-    - final_align == 'end' (default): takes the first Rf initial external rounds,
-      the first RP internal rounds, and the last Rf final external rounds
-      (preserving both official E_0 and official E_{R_F - 1}).
-    - final_align == 'start': takes OFFICIAL_RC8_EXT_FINAL[:Rf].
-    """
+def official_rc8_slice(RF: int, RP: int, final_align: str = "end"):
     assert RF % 2 == 0 and 2 <= RF <= 8 and 0 <= RP <= 22
     Rf = RF // 2
     rc_init = [row[:] for row in OFFICIAL_RC8_EXT_INIT[:Rf]]
     if final_align == "end":
-        rc_fin = [row[:] for row in OFFICIAL_RC8_EXT_FINAL[4 - Rf:]]
-    else:
+        rc_fin = [row[:] for row in OFFICIAL_RC8_EXT_FINAL[4 - Rf :]]
+    elif final_align == "start":
         rc_fin = [row[:] for row in OFFICIAL_RC8_EXT_FINAL[:Rf]]
+    else:
+        raise ValueError(f"Unsupported final_align: {final_align}")
     rc_int = OFFICIAL_RC8_INTERNAL[:RP]
     return rc_init + rc_fin, rc_int
 
 
 class Poseidon2Goldilocks8:
-    """
-    Pure-specification Poseidon2 (t = 8, alpha = 7) supporting:
-      - variant='hl': pure HorizenLabs (HLMDSMat4 + HL_DIAG8_M_1)
-      - variant='p3': pure Plonky3 (MDSMat4 + P3_DIAG8_M_1)
-    Defaults to official Grain LFSR round constants when p == P_GOLD.
-    """
-    def __init__(self, RF=8, RP=22, variant="hl", p=P_GOLD,
-                 rc_ext=None, rc_int=None, diag_m_1=None, final_align="end"):
+    """Pure-specification Poseidon2-64 (t = 8, alpha = 7) for HorizenLabs ('hl') or Plonky3 ('p3')."""
+
+    def __init__(
+        self,
+        RF: int = 8,
+        RP: int = 22,
+        variant: str = "hl",
+        p: int = P_GOLD,
+        rc_ext=None,
+        rc_int=None,
+        diag_m_1=None,
+        final_align: str = "end",
+    ):
         assert variant in ("hl", "p3")
         assert RF % 2 == 0 and RF >= 2
         assert math.gcd(7, p - 1) == 1
@@ -300,7 +236,7 @@ class Poseidon2Goldilocks8:
         self.RP = RP
         self.variant = variant
         self.M4 = HL_M4 if variant == "hl" else P3_M4
-        self.M4_inv = minv(self.M4, p)
+        self.M4_inv = mat_inv(self.M4, p)
         self.alpha_inv = pow(7, -1, p - 1)
         self.lam = pow((-2) % p, self.alpha_inv, p)
 
@@ -323,7 +259,7 @@ class Poseidon2Goldilocks8:
             self.rc_ext = [[v % p for v in row] for row in rc_ext]
             self.rc_int = [v % p for v in rc_int]
 
-    def permute(self, x):
+    def permute_with_trace(self, x):
         p = self.p
         s = external_linear_t4k([v % p for v in x], self.variant, p)
         for r in range(self.Rf):
@@ -332,53 +268,44 @@ class Poseidon2Goldilocks8:
         for r in range(self.RP):
             s[0] = pow((s[0] + self.rc_int[r]) % p, 7, p)
             s = internal_linear(s, self.diag, p)
+        u_last = None
         for r in range(self.Rf, self.RF):
-            s = [pow((s[i] + self.rc_ext[r][i]) % p, 7, p) for i in range(8)]
+            u = [(s[i] + self.rc_ext[r][i]) % p for i in range(8)]
+            if r == self.RF - 1:
+                u_last = u[:]
+            s = [pow(v, 7, p) for v in u]
             s = external_linear_t4k(s, self.variant, p)
+        return s, u_last
+
+    def permute(self, x):
+        s, _ = self.permute_with_trace(x)
         return s
 
     def state_before_last_sbox(self, x):
-        """Return u = state + rc_ext[RF - 1] immediately before the final S-box layer."""
-        p = self.p
-        s = external_linear_t4k([v % p for v in x], self.variant, p)
-        for r in range(self.Rf):
-            s = [pow((s[i] + self.rc_ext[r][i]) % p, 7, p) for i in range(8)]
-            s = external_linear_t4k(s, self.variant, p)
-        for r in range(self.RP):
-            s[0] = pow((s[0] + self.rc_int[r]) % p, 7, p)
-            s = internal_linear(s, self.diag, p)
-        for r in range(self.Rf, self.RF - 1):
-            s = [pow((s[i] + self.rc_ext[r][i]) % p, 7, p) for i in range(8)]
-            s = external_linear_t4k(s, self.variant, p)
-        return [(s[i] + self.rc_ext[self.RF - 1][i]) % p for i in range(8)]
+        _, u = self.permute_with_trace(x)
+        return u
 
     def compress_ff(self, x):
-        """Official Poseidon2 feed-forward compression: C(x) = Tr_4(P(x) + x)."""
         y = self.permute(x)
         return [(y[i] + x[i]) % self.p for i in range(4)]
 
     def compress_no_ff(self, x):
-        """Plonky3 TruncatedPermutation (no feed-forward): Tr_4(P(x))."""
         return self.permute(x)[:4]
 
     def sponge_1blk(self, m, iv=None):
-        """1-block sponge: rate = state[0..4], capacity = state[4..8], output = state[0..4]."""
         cap = [0, 0, 0, 0] if iv is None else list(iv)
         return self.permute(list(m) + cap)[:4]
 
     def sponge_2blk(self, m1, m2, iv=None):
-        """2-block overwrite sponge (Plonky3 PaddingFreeSponge): rate = state[0..4]."""
         cap = [0, 0, 0, 0] if iv is None else list(iv)
         st1 = self.permute(list(m1) + cap)
         return self.permute(list(m2) + st1[4:])[:4]
 
 
 class Poseidon2Width2:
-    """
-    Official Poseidon2 permutation for t = 2:
-      M_E = [[2, 1], [1, 2]], M_I = [[2, 1], [1, 3]].
-    """
-    def __init__(self, p, alpha, RF, RP, rc_ext, rc_int):
+    """Official Poseidon2 permutation for t = 2: M_E = [[2,1],[1,2]], M_I = [[2,1],[1,3]]."""
+
+    def __init__(self, p: int, alpha: int, RF: int, RP: int, rc_ext, rc_int):
         assert RF % 2 == 0 and math.gcd(alpha, p - 1) == 1
         self.p = p
         self.alpha = alpha
@@ -397,48 +324,39 @@ class Poseidon2Width2:
         p = self.p
         return [(2 * s[0] + s[1]) % p, (s[0] + 3 * s[1]) % p]
 
-    def permute(self, x):
+    def permute_with_trace(self, x):
         p, a = self.p, self.alpha
         s = self._me([x[0] % p, x[1] % p])
         for r in range(self.Rf):
-            s = [pow((s[0] + self.rc_ext[r][0]) % p, a, p),
-                 pow((s[1] + self.rc_ext[r][1]) % p, a, p)]
+            s = [pow((s[0] + self.rc_ext[r][0]) % p, a, p), pow((s[1] + self.rc_ext[r][1]) % p, a, p)]
             s = self._me(s)
         for r in range(self.RP):
             s[0] = pow((s[0] + self.rc_int[r]) % p, a, p)
             s = self._mi(s)
+        u_last = None
         for r in range(self.Rf, self.RF):
-            s = [pow((s[0] + self.rc_ext[r][0]) % p, a, p),
-                 pow((s[1] + self.rc_ext[r][1]) % p, a, p)]
+            u = [(s[0] + self.rc_ext[r][0]) % p, (s[1] + self.rc_ext[r][1]) % p]
+            if r == self.RF - 1:
+                u_last = u[:]
+            s = [pow(u[0], a, p), pow(u[1], a, p)]
             s = self._me(s)
+        return s, u_last
+
+    def permute(self, x):
+        s, _ = self.permute_with_trace(x)
         return s
 
     def state_before_last_sbox(self, x):
-        p, a = self.p, self.alpha
-        s = self._me([x[0] % p, x[1] % p])
-        for r in range(self.Rf):
-            s = [pow((s[0] + self.rc_ext[r][0]) % p, a, p),
-                 pow((s[1] + self.rc_ext[r][1]) % p, a, p)]
-            s = self._me(s)
-        for r in range(self.RP):
-            s[0] = pow((s[0] + self.rc_int[r]) % p, a, p)
-            s = self._mi(s)
-        for r in range(self.Rf, self.RF - 1):
-            s = [pow((s[0] + self.rc_ext[r][0]) % p, a, p),
-                 pow((s[1] + self.rc_ext[r][1]) % p, a, p)]
-            s = self._me(s)
-        return [(s[0] + self.rc_ext[self.RF - 1][0]) % p,
-                (s[1] + self.rc_ext[self.RF - 1][1]) % p]
+        _, u = self.permute_with_trace(x)
+        return u
 
 
-def verify_official_kats():
+def verify_official_64_kats():
     """Verify bit-for-bit agreement with official Plonky3 (t=8) and HorizenLabs (t=12) KATs."""
-    # 1. Plonky3 Goldilocks t = 8 KAT
     p3 = Poseidon2Goldilocks8(RF=8, RP=22, variant="p3")
     p3_out = p3.permute(PLONKY3_KAT_T8_INPUT)
-    assert p3_out == PLONKY3_KAT_T8_EXPECTED, f"Plonky3 t=8 KAT mismatch: {p3_out}"
+    assert p3_out == PLONKY3_KAT_T8_EXPECTED
 
-    # 2. HorizenLabs Goldilocks t = 12 KAT (exercises HLMDSMat4, M_E, M_I, and round order)
     s = external_linear_t4k(HL_KAT_T12_INPUT, "hl", P_GOLD)
     for rc in HL_RC12_INIT:
         s = [pow((s[i] + rc[i]) % P_GOLD, 7, P_GOLD) for i in range(12)]
@@ -449,9 +367,8 @@ def verify_official_kats():
     for rc in HL_RC12_FIN:
         s = [pow((s[i] + rc[i]) % P_GOLD, 7, P_GOLD) for i in range(12)]
         s = external_linear_t4k(s, "hl", P_GOLD)
-    assert s == HL_KAT_T12_EXPECTED, f"HorizenLabs t=12 KAT mismatch: {s}"
+    assert s == HL_KAT_T12_EXPECTED
 
-    # 3. HorizenLabs Goldilocks t = 8 reference vector on [0..7]
     hl = Poseidon2Goldilocks8(RF=8, RP=22, variant="hl")
     hl_out8 = hl.permute(PLONKY3_KAT_T8_INPUT)
     return p3_out, s, hl_out8

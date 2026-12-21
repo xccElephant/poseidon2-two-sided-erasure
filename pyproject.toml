@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "poseidon2-erasure"
+version = "2.0.0"
+description = "Pure-specification verification suite for Two-Sided Full-Round Erasure on Poseidon2-64 (t = 8, 2) and Poseidon2-31 (t = 16, 24)"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [
+  {name = "Chucheng Xiang", email = "xcc2020@mail.ustc.edu.cn"}
+]
+requires-python = ">=3.9"
+
+[tool.setuptools.packages.find]
+include = ["poseidon2_erasure*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-v"

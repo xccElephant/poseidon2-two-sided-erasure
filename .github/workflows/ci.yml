@@ -1,0 +1,35 @@
+name: Verify Poseidon2 Two-Sided Erasure Suite
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pytest
+        run: python3 -m pip install --upgrade pip pytest
+
+      - name: Run full pytest algebraic and KAT verification suite
+        run: pytest -v
+
+      - name: Run standalone zero-dependency witness verifier (16 entries + 4 Plonky3 KATs)
+        run: python3 scripts/verify_witnesses.py data/witnesses.json
+
+      - name: Run unified witness ingestion verifier (25 entries / 39 distinct inputs)
+        run: python3 scripts/ingest_witnesses.py --check-only
+
+      - name: Build all four C++17 OpenMP bivariate resultant solvers
+        run: cd code && make build-cpp

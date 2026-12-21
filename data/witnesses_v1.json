@@ -1,0 +1,389 @@
+{
+  "schema_version": "1.0",
+  "description": "Verified concrete Poseidon2 witnesses with 100% unmodified official Grain LFSR round constants",
+  "witnesses": [
+    {
+      "id": "p3-gl8-rf2-rp1-coll",
+      "family": "poseidon2_64",
+      "spec": "Plonky3 GL-8",
+      "field": "goldilocks",
+      "variant": "p3",
+      "t": 8,
+      "RF": 2,
+      "RP": 1,
+      "final_align": "start",
+      "mode": "collision_hstar",
+      "target_label": "$h^*$ ($C_{\\FF}$) \\& $0^4$ ($C_{\\noFF}$)$^\\dagger$",
+      "deg_x": 7,
+      "deg_res": 7,
+      "outcome": "\\textbf{256b collision} (2 roots)",
+      "solver": "Python",
+      "time_sec": 0.008,
+      "time_display": "$< 0.01\\,\\mathrm{s}$",
+      "h": [
+        "0x13787609c8288f9c",
+        "0xfddd76a0f67eb790",
+        "0x2e11f396969f0773",
+        "0xf0ad96f30aeaba7a"
+      ],
+      "inputs": [
+        [
+          "0x13787609c8288f9c",
+          "0xfddd76a0f67eb790",
+          "0x2e11f396969f0773",
+          "0xf0ad96f30aeaba7a",
+          "0xa3371c384aa88ac0",
+          "0xdc500023fd4829d4",
+          "0xa4c4f044ebfdbe88",
+          "0x625258d40eaa137a"
+        ],
+        [
+          "0x13787609c8288f9c",
+          "0xfddd76a0f67eb790",
+          "0x2e11f396969f0773",
+          "0xf0ad96f30aeaba7a",
+          "0x92e877b54537b4c2",
+          "0xf65c372251b27a25",
+          "0xdc0006bfced6b7fd",
+          "0xe45d4b5dcacea02e"
+        ]
+      ]
+    },
+    {
+      "id": "hl-gl8-rf2-rp2-multi",
+      "family": "poseidon2_64",
+      "spec": "HorizenLabs GL-8",
+      "field": "goldilocks",
+      "variant": "hl",
+      "t": 8,
+      "RF": 2,
+      "RP": 2,
+      "final_align": "end",
+      "mode": "multicollision_hstar",
+      "target_label": "$h^*$ ($C_{\\FF}$) \\& $0^4$ ($C_{\\noFF}$)",
+      "deg_x": 49,
+      "deg_res": 49,
+      "outcome": "\\textbf{3-way 256b multicollision}",
+      "solver": "Python",
+      "time_sec": 0.073,
+      "time_display": "$0.073\\,\\mathrm{s}$",
+      "h": [
+        "0xdafafcff61516f2d",
+        "0x499710a33b5bdc0a",
+        "0x1c508142a022f419",
+        "0x484ffbecfa5df688"
+      ],
+      "inputs": [
+        [
+          "0xdafafcff61516f2d",
+          "0x499710a33b5bdc0a",
+          "0x1c508142a022f419",
+          "0x484ffbecfa5df688",
+          "0xe18ef9cf3b667a30",
+          "0x3779d25ae14701aa",
+          "0x5d8e21d2d4bfeaa4",
+          "0x4c98eb35d2c30cb0"
+        ],
+        [
+          "0xdafafcff61516f2d",
+          "0x499710a33b5bdc0a",
+          "0x1c508142a022f419",
+          "0x484ffbecfa5df688",
+          "0xae833b84be414c08",
+          "0xaa3f7a0df837e537",
+          "0x4ecc9396934cbf0b",
+          "0xe5a19c610bc56eab"
+        ],
+        [
+          "0xdafafcff61516f2d",
+          "0x499710a33b5bdc0a",
+          "0x1c508142a022f419",
+          "0x484ffbecfa5df688",
+          "0xed5e848f7934c5fb",
+          "0x0c46c3a5d713431b",
+          "0xf59bd33f5dd00a92",
+          "0x7cd6aaff9dbf154b"
+        ]
+      ]
+    },
+    {
+      "id": "p3-gl8-rf2-rp2-pre",
+      "family": "poseidon2_64",
+      "spec": "Plonky3 GL-8",
+      "field": "goldilocks",
+      "variant": "p3",
+      "t": 8,
+      "RF": 2,
+      "RP": 2,
+      "final_align": "end",
+      "mode": "preimage_hstar",
+      "target_label": "$h^*$ ($C_{\\FF}$) \\& $0^4$ ($C_{\\noFF}$)",
+      "deg_x": 49,
+      "deg_res": 49,
+      "outcome": "\\textbf{256b preimage} (1 root)",
+      "solver": "Python",
+      "time_sec": 0.072,
+      "time_display": "$0.072\\,\\mathrm{s}$",
+      "h": [
+        "0x13787609c8288f9c",
+        "0xfddd76a0f67eb790",
+        "0x2e11f396969f0773",
+        "0xf0ad96f30aeaba7a"
+      ],
+      "inputs": [
+        [
+          "0x13787609c8288f9c",
+          "0xfddd76a0f67eb790",
+          "0x2e11f396969f0773",
+          "0xf0ad96f30aeaba7a",
+          "0x656f341dc3d3dc42",
+          "0x574d834954cf34dd",
+          "0x33ed841fd4007aff",
+          "0x825b1a1350689769"
+        ]
+      ]
+    },
+    {
+      "id": "hl-gl8-rf2-rp3-coll",
+      "family": "poseidon2_64",
+      "spec": "HorizenLabs GL-8",
+      "field": "goldilocks",
+      "variant": "hl",
+      "t": 8,
+      "RF": 2,
+      "RP": 3,
+      "final_align": "end",
+      "mode": "collision_hstar",
+      "target_label": "$h^*$ ($C_{\\FF}$) \\& $0^4$ ($C_{\\noFF}$)",
+      "deg_x": 343,
+      "deg_res": 343,
+      "outcome": "\\textbf{5-rd 256b collision}",
+      "solver": "Python",
+      "time_sec": 4.09,
+      "time_display": "$4.09\\,\\mathrm{s}$",
+      "h": [
+        "0xdafafcff61516f2d",
+        "0x499710a33b5bdc0a",
+        "0x1c508142a022f419",
+        "0x484ffbecfa5df688"
+      ],
+      "inputs": [
+        [
+          "0xdafafcff61516f2d",
+          "0x499710a33b5bdc0a",
+          "0x1c508142a022f419",
+          "0x484ffbecfa5df688",
+          "0xfa559a5f47c6adcd",
+          "0x8d9c7fe1215bc895",
+          "0xb63a86259c1fe3d8",
+          "0x46acdaf04d07388a"
+        ],
+        [
+          "0xdafafcff61516f2d",
+          "0x499710a33b5bdc0a",
+          "0x1c508142a022f419",
+          "0x484ffbecfa5df688",
+          "0xc0bc57d5bee534c8",
+          "0xb31de6a5c7d53f28",
+          "0x33d84702b6d43f28",
+          "0xc321c44a3f37c5d7"
+        ]
+      ]
+    },
+    {
+      "id": "p3-gl8-rf2-rp3-coll",
+      "family": "poseidon2_64",
+      "spec": "Plonky3 GL-8",
+      "field": "goldilocks",
+      "variant": "p3",
+      "t": 8,
+      "RF": 2,
+      "RP": 3,
+      "final_align": "end",
+      "mode": "collision_hstar",
+      "target_label": "$h^*$ ($C_{\\FF}$) \\& $0^4$ ($C_{\\noFF}$)",
+      "deg_x": 343,
+      "deg_res": 343,
+      "outcome": "\\textbf{5-rd 256b collision}",
+      "solver": "Python",
+      "time_sec": 4.11,
+      "time_display": "$4.11\\,\\mathrm{s}$",
+      "h": [
+        "0x13787609c8288f9c",
+        "0xfddd76a0f67eb790",
+        "0x2e11f396969f0773",
+        "0xf0ad96f30aeaba7a"
+      ],
+      "inputs": [
+        [
+          "0x13787609c8288f9c",
+          "0xfddd76a0f67eb790",
+          "0x2e11f396969f0773",
+          "0xf0ad96f30aeaba7a",
+          "0x6271271fcdb6114e",
+          "0x99c07f7a9663725c",
+          "0x42336679005d6b48",
+          "0x0d8dfd572d163675"
+        ],
+        [
+          "0x13787609c8288f9c",
+          "0xfddd76a0f67eb790",
+          "0x2e11f396969f0773",
+          "0xf0ad96f30aeaba7a",
+          "0x818eb8efe8fe95b9",
+          "0xdfb75bd75412fcb6",
+          "0x12e55864569d6950",
+          "0x30d6e947e5aac542"
+        ]
+      ]
+    },
+    {
+      "id": "hl-gl8-rf4-rp0-arb",
+      "family": "poseidon2_64",
+      "spec": "HorizenLabs GL-8",
+      "field": "goldilocks",
+      "variant": "hl",
+      "t": 8,
+      "RF": 4,
+      "RP": 0,
+      "final_align": "end",
+      "mode": "projected_preimage_cff",
+      "target_label": "Arbitrary $h_{\\mathrm{arb}}$ ($C_{\\FF}$)",
+      "deg_x": 49,
+      "deg_res": 2401,
+      "outcome": "\\textbf{128b proj.\\ preimage}",
+      "solver": "C++17",
+      "time_sec": 0.80,
+      "time_display": "$0.80\\,\\mathrm{s}$",
+      "h": [
+        "0x0123456789abcdef",
+        "0xfedcba9876543210",
+        "0x0011223344556677",
+        "0x8899aabbccddeeff"
+      ],
+      "inputs": [
+        [
+          "0x98744c073be6cf58",
+          "0x432787c2df9cd0a4",
+          "0xa88d5d799bb2e233",
+          "0xeccb18d8baf2cc26",
+          "0xd5edda3e5b759f88",
+          "0x5fb0035f54c57f9d",
+          "0x186a964c97384d9f",
+          "0x172451e2ae2ba216"
+        ]
+      ]
+    },
+    {
+      "id": "p3-gl8-rf4-rp0-arb",
+      "family": "poseidon2_64",
+      "spec": "Plonky3 GL-8",
+      "field": "goldilocks",
+      "variant": "p3",
+      "t": 8,
+      "RF": 4,
+      "RP": 0,
+      "final_align": "end",
+      "mode": "projected_preimage_cff",
+      "target_label": "Arbitrary $h_{\\mathrm{arb}}$ ($C_{\\FF}$)",
+      "deg_x": 49,
+      "deg_res": 2401,
+      "outcome": "\\textbf{128b proj.\\ preimage}",
+      "solver": "C++17",
+      "time_sec": 1.60,
+      "time_display": "$1.60\\,\\mathrm{s}$",
+      "h": [
+        "0x0123456789abcdef",
+        "0xfedcba9876543210",
+        "0x0011223344556677",
+        "0x8899aabbccddeeff"
+      ],
+      "inputs": [
+        [
+          "0xa5e1ea9f48cb7b4d",
+          "0x47c2cf3440bd3cc2",
+          "0x9c395a2a7c0fbfe5",
+          "0x80033d7b45789b0f",
+          "0x42e50dcab217514d",
+          "0xacb0dcfa40591b23",
+          "0x5ed21b64fcda3214",
+          "0x26f8003067547084"
+        ]
+      ]
+    },
+    {
+      "id": "hl-gl8-rf4-rp1-arb",
+      "family": "poseidon2_64",
+      "spec": "HorizenLabs GL-8",
+      "field": "goldilocks",
+      "variant": "hl",
+      "t": 8,
+      "RF": 4,
+      "RP": 1,
+      "final_align": "end",
+      "mode": "projected_preimage_cff",
+      "target_label": "Arbitrary $h_{\\mathrm{arb}}$ ($C_{\\FF}$)",
+      "deg_x": 343,
+      "deg_res": 16807,
+      "outcome": "\\textbf{5-rd 128b proj.\\ preimage}",
+      "solver": "C++17",
+      "time_sec": 72.63,
+      "time_display": "$72.6\\,\\mathrm{s}$",
+      "h": [
+        "0x0123456789abcdef",
+        "0xfedcba9876543210",
+        "0x0011223344556677",
+        "0x8899aabbccddeeff"
+      ],
+      "inputs": [
+        [
+          "0x98744c073be6cf58",
+          "0x432787c2df9cd0a4",
+          "0xa88d5d799bb2e233",
+          "0xeccb18d8baf2cc26",
+          "0x3cb17a80129e7f55",
+          "0xa6bdc4416e2afbfd",
+          "0x2b6727f6cd84f7d6",
+          "0x982e609567362140"
+        ]
+      ]
+    },
+    {
+      "id": "p3-gl8-rf4-rp1-arb",
+      "family": "poseidon2_64",
+      "spec": "Plonky3 GL-8",
+      "field": "goldilocks",
+      "variant": "p3",
+      "t": 8,
+      "RF": 4,
+      "RP": 1,
+      "final_align": "end",
+      "mode": "projected_preimage_cff",
+      "target_label": "Arbitrary $h_{\\mathrm{arb}}$ ($C_{\\FF}$)",
+      "deg_x": 343,
+      "deg_res": 16807,
+      "outcome": "\\textbf{5-rd 128b proj.\\ preimage}",
+      "solver": "C++17",
+      "time_sec": 24.25,
+      "time_display": "$24.3\\,\\mathrm{s}$",
+      "h": [
+        "0x0123456789abcdef",
+        "0xfedcba9876543210",
+        "0x0011223344556677",
+        "0x8899aabbccddeeff"
+      ],
+      "inputs": [
+        [
+          "0xa5e1ea9f48cb7b4d",
+          "0x47c2cf3440bd3cc2",
+          "0x9c395a2a7c0fbfe5",
+          "0x80033d7b45789b0f",
+          "0xce0b7a77fcc63c61",
+          "0x2a874669f2d60eae",
+          "0x88935b7297fd7109",
+          "0x0272886d507df6a6"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,93 +1,81 @@
-# Two-Sided Full-Round Erasure on Narrow-Width Poseidon2
+# Two-Sided Full-Round Erasure on Poseidon2
 
 **Author:** Chucheng Xiang (`xcc2020@mail.ustc.edu.cn`, ORCID: [0009-0000-3310-5528](https://orcid.org/0009-0000-3310-5528))
 
-Standalone manuscript and pure-specification verification suite for:
+Standalone manuscript (`v2`) and pure-specification verification suite for:
 
-> *Two-Sided Full-Round Erasure on Narrow-Width Poseidon2: Improved Algebraic Collision and Preimage Attacks on Poseidon2-64 ($t = 8$) and $t = 2$*
+> *Two-Sided Full-Round Erasure on Poseidon2: Improved Algebraic Collision, Preimage, and Gröbner-Basis Attacks on Poseidon2-64 ($t = 8$) and Poseidon2-31 ($t = 16, 24$)*
 
 ## Highlights
 
-- **Zero-DoF Exact Final-Round Erasure (Theorem 1):** For narrow-width Poseidon2 ($t = 8$ with $M_E = P_2 \otimes M_4$, and $t = 2$ with $M_E = P_2$) over any prime field $\mathbb{F}_p$ with $\gcd(\alpha, p - 1) = 1$, every homogeneous output equation $(M_4^{-1} y_{\mathrm{top}})_i = 0$ (or $(M_4^{-1} y_{\mathrm{bot}})_i = 0$) factors with exact algebraic equivalence into the affine relation $u_{\mathrm{bot}}[i] = (-2)^{1/\alpha} u_{\mathrm{top}}[i]$ before the final S-box layer $E_{R_F - 1}$, spending zero degrees of freedom. This holds uniformly for both pure HorizenLabs (`HLMDSMat4`) and pure Plonky3 (`MDSMat4`), immediately saving one full round on standard CICO-4 ($t = 8$) and $t = 2$ Poseidon2.
-- **Simultaneous Front+Back Full-Round Erasure (Theorem 2):** Combining backward erasure with a forward block-circulant skip of $E_0$ leaves $R_F - 2$ active full rounds. For official feed-forward compression $C_{\mathrm{FF}}(x) = \mathrm{Tr}_4(P(x) + x)$, $\det(3 M_4^2[0{:}2, 2{:}4]) = 54$ (HorizenLabs) and $504$ (Plonky3), with $0/36$ singular $2\times 2$ submatrices on both, enabling arbitrary-target preimage attacks across all $h \in \mathbb{F}_p^4$. Arbitrary-target back-erasure fails without feed-forward (Plonky3 `TruncatedPermutation`), while 256-bit collisions and $0$-preimages succeed across feed-forward compression, `TruncatedPermutation`, and 2-block sponges (using a $2^{77.6}$ Perm-1 Villard precomputation).
-- **Updated SOTA Bounds on Poseidon2-64 ($t = 8, \alpha = 7, R_F = 8$) under ePrint 2026/1905 Eq. (1):**
-  - **256-bit collision ($< 2^{128}$):** $+2$ partial rounds ($R_P = 1$ at $2^{125.9}$ for $\omega = 2.81$; $R_P = 2$ at $2^{127.5}$ for $\omega = 2.0$; at $R_F = 6$, $R_P = 4$ / $5$).
-  - **256-bit arbitrary-target preimage ($< 2^{256}$, feed-forward compression):** $+1$ partial round ($\approx 204\times$ faster at $\omega = 2.81$, reaching $R_P = 14$ at $2^{252.2}$; $R_P = 16$ at $2^{252.7}$ for $\omega = 2.0$).
-- **Pure-Specification Goldilocks Demonstrations (100% Unmodified Official Grain LFSR Round Constants):**
-  - Bit-for-bit agreement with official Plonky3 ($t = 8$) and HorizenLabs ($t = 12$) KAT vectors.
-  - Verified 5-round ($R_F = 2, R_P = 3$) 256-bit collisions on both pure HorizenLabs and pure Plonky3 ($\deg = 343$, $\approx 4.1\,\mathrm{s}$ in Python), plus a 4-round ($R_F = 2, R_P = 2$) 3-way 256-bit multicollision on pure HorizenLabs ($73\,\mathrm{ms}$).
-  - Verified 4-round ($R_F = 4, R_P = 0$, $\deg(\mathrm{Res}_X) = 2{,}401$, $\le 1.6\,\mathrm{s}$) and 5-round ($R_F = 4, R_P = 1$, $\deg(\mathrm{Res}_X) = 16{,}807$, $24$--$73\,\mathrm{s}$) arbitrary-target bivariate resultant solves directly over 64-bit Goldilocks on both pure specifications in C++17.
-- **Countermeasure Audit (Theorem 4 & Proposition 3):** $M_4 \otimes P_2$ raises the minimum row-space Hamming weight of contiguous $\mathrm{Tr}_4$ to $3$ (blocking 2-term linear factorization) while leaving strided truncation $(y_0, y_2, y_4, y_6)$ identically vulnerable.
+- **Zero-DoF Exact Final-Round Erasure Across All Widths $t = 4k \ge 8$ and $t = 2$:**
+  - *Theorem 1A ($t \in \{2, 8\}$):* For $M_E = P_2 \otimes M_4$ (and $P_2$ on $t = 2$), $(M_4^{-1} y_{\mathrm{top}})_i = 0 \iff u_{\mathrm{bot}}[i] = (-2)^{1/\alpha} u_{\mathrm{top}}[i]$, erasing $E_{R_F - 1}$ with zero degrees of freedom spent.
+  - *Theorem 1B (ALL $t = 4k \ge 8$):* Subtracting any two output 4-blocks cancels the shared block sum identically: $y^{(a)} - y^{(b)} = M_4(u^{(a)\circ\alpha} - u^{(b)\circ\alpha})$, so $(M_4^{-1}(y^{(a)} - y^{(b)}))_i = 0 \iff u^{(a)}[i] = u^{(b)}[i]$ with zero degrees of freedom spent, directly targeting 8-element (248-bit) outputs of Plonky3 `TruncatedPermutation`, `PaddingFreeSponge`, and $C_{\mathrm{FF}}$ on **Poseidon2-31** ($t = 16$ KoalaBear/M31 and $t = 24$ KoalaBear).
+- **Updated SOTA Bounds (Calibrated to ePrint 2026/1905 Eq. (1) and ePrint 2026/306 Lemma 5.5):**
+  - **Poseidon2-64 ($t = 8, \alpha = 7$, Goldilocks):** At $R_F = 8$, 256-bit collisions gain $+2$ partial rounds ($R_P = 1$ at $2^{125.9}$ for $\omega = 2.81$; $R_P = 2$ at $2^{127.5}$ for $\omega = 2.0$) across $C_{\mathrm{FF}}$, `TruncatedPermutation`, and 2-block sponges (via $2^{77.6}$ Perm-1 Villard precomputation); arbitrary-target $C_{\mathrm{FF}}$ preimages reach $R_P = 14$ ($2^{252.2}$) / $R_P = 16$ ($2^{252.7}$, $\approx 204\times$ speedup).
+  - **Poseidon2-31 ($t = 16$ KoalaBear/M31 & $t = 24$ KoalaBear):** First $R_F = 8$ 248-bit collision break on KoalaBear-16 ($R_P = 0$, $2^{123.92}$ / $2^{122.78}$); first $R_F = 6$ $\omega = 2.81$ collision break on M31-16 ($R_P = 0$ at $2^{120.95}$; $R_P = 1$ at $2^{123.95}$ for $\omega = 2.0$); on KoalaBear-24 ($R_F = 8$), $r_F = 4$ auto-skips $r_P = 2$ (with $E_3$ setup $D_{\mathrm{setup}} \le 3^{12}$, all setup costs $< 2^{124}$), reaching $R_P = 5$ (Villard, $\omega = 2.81$) and $R_P = 9$ (4vGB, $\omega = 2.0$, $+4$ rounds over 2026/306 Lemma 5.5).
+  - **Official Plonky3 $0/6$ $r_F = 3$ Obstruction:** Exhaustive check confirms ePrint 2026/306's $r_F = 3$ skip has $0/6$ solutions over $\mathbb{F}_p$ on unmodified official Plonky3 `KoalaBear<16>` and `Mersenne31<16>` constants, whereas our closed-form $r_F = 2$ skip guarantees $p^4$ solutions for every constant vector and supports $C_{\mathrm{FF}}$ collisions via `pair = (2, 3)`.
+- **Explicit CheapLunch Gröbner-Basis Regularity & $\alpha^{4\omega}$ Speedups:** Proves $V(Q^{\mathrm{top}}) = \{0\}$ over $\overline{\mathbb{F}}_p$ (including exhaustive verification of all $1{,}296$ root-of-unity branches over $\mathbb{F}_{p^2}$ for KoalaBear-16 CICO-8), yielding exact $+4$ partial-round speedups on CICO-4 ($2^{31.6}\times$), KoalaBear CICO-8 / $C_{\mathrm{noFF}}$ $0$-preimage ($2^{17.8}\times$), and M31 ($2^{26.1}\times$).
+- **25 Concrete Verified Witness Entries (39 Distinct Witness Inputs) on 100% Unmodified Official Specs** (all verified bit-for-bit in pure Python; multi-threaded C++17 runs executed CPU-only on a dual-socket AMD EPYC 9K84 server, $192$--$240$ threads):
+  - **Poseidon2-31 KoalaBear `t=16` (Plonky3):** Full `RF=8, RP=0` (`1.79s`), `RF=6, RP=4` (`5.70s`), and **full `RF=8, RP=2`** (10 rounds, $\deg_X = 1{,}944, \deg(\mathrm{Res}) = 472{,}176$, `28.76s`, 2 simultaneous $C_{\mathrm{noFF}} + C_{\mathrm{FF}}$ witnesses).
+  - **Poseidon2-31 KoalaBear `t=24` (Plonky3):** Full `RF=8, RP=0` (`0.15s`) and **full `RF=8, RP=2`** (10 rounds, $\deg(\mathrm{Res}) = 39{,}312$, `5.78s`).
+  - **Poseidon2-31 Mersenne31 `t=16` (Plonky3):** `RF=4, RP=2` (`0.02s`) and **`RF=6, RP=0`** (6 full rounds, $\deg(\mathrm{Res}) = 12{,}544$, `4.24s`, 2 simultaneous $C_{\mathrm{noFF}} + C_{\mathrm{FF}}$ witnesses).
+  - **Poseidon2-64 Goldilocks `t=8` (HorizenLabs & Plonky3):** 6-round **`RF=2, RP=4`** (pure HL) true full 256-bit $C_{\mathrm{FF}}(x_1) = C_{\mathrm{FF}}(x_2) = h^*$ & $C_{\mathrm{noFF}} = 0^4$ collision (`0.53s`), 7-/8-round (`RF=2, RP=5, 6`) **128-bit projected** $C_{\mathrm{FF}} + C_{\mathrm{noFF}}$ collisions via the 2D nullspace (`0.06–1.79s`, HL & P3), 6-round (`RF=4, RP=2`, `47.6s`/`88.3s`) arbitrary-target solves (HL & P3), and **flagship 6-full-round `RF=6, RP=0`** arbitrary-target solve on pure HorizenLabs ($\deg(\mathrm{Res}) = 7^8 = 5{,}764{,}801$, `29.3 min` on 240 threads, 2 distinct witnesses; pure Plonky3 confirmed exact $(2{,}401, 5{,}764{,}801)$ across 3 trials with 0 roots in $\mathbb{F}_p$).
+- **Generalized $M_4 \otimes P_k$ Countermeasure:** Exact minimum row-space Hamming weights of contiguous truncation are $3$ ($t \in \{8, 12, 16\}$) and $4$ ($t \in \{20, 24\}$), while general strided indices $\{r\cdot k + a, r\cdot k + b\}_{r=0}^3$ (e.g., `(0, 6, 12, 18, 1, 7, 13, 19)` on $t = 24$) retain weight $2$.
 
 ## Repository Layout
 
 ```text
 .
-├── LICENSE
+├── .github/workflows/ci.yml       # Deterministic Ubuntu CI (pytest + witness verifiers + C++17 build)
+├── LICENSE                        # MIT License (paper/ under CC BY 4.0)
 ├── README.md
-├── .github/workflows/verify.yml   # Continuous verification of Python + C++17 suites
+├── pyproject.toml                 # Package & pytest configuration
+├── poseidon2_erasure/             # Modular zero-dependency Python verification package
+│   ├── linalg.py                  # Exact F_p linear algebra, polynomials, resultants, root-finding
+│   ├── specs_64.py                # Pure HorizenLabs & Plonky3 Poseidon2-64 (t=8, t=12 KAT) + t=2
+│   ├── specs_31.py                # Pure Plonky3 Poseidon2-31 (KB-16, M31-16, KB-24) + KATs
+│   ├── attacks.py                 # Theorem 1A/1B/2, t=16 r_F=2 & C_FF pair=(2,3), 0/6 r_F=3, t=24 skips
+│   ├── cheaplunch.py              # V(Q^top)={0} proofs, y_RP leading coeffs, (1,[1]^8) E_0 skip
+│   ├── complexity.py              # Exact 2026/1905 Eq.(1), 2026/306 Lemma 5.5, and SOTA tables
+│   └── countermeasure.py          # Exact M_4 (x) P_k min row-space weights for t=8,12,16,20,24
+├── tests/                         # Full pytest verification suite (21 tests)
+├── scripts/
+│   ├── verify_witnesses.py        # Standalone zero-dependency bit-for-bit verifier (16 entries + 4 KATs)
+│   └── ingest_witnesses.py        # Unified bit-for-bit verifier (25 entries / 39 inputs) & LaTeX table generator
+├── data/
+│   ├── witnesses.json             # 16 multi-core CPU witness entries (25 distinct inputs) + SHA-256 hashes
+│   └── witnesses_v1.json          # 9 baseline Goldilocks witness entries (14 distinct inputs)
 ├── code/
-│   ├── Makefile                   # One-command build & verification targets
-│   ├── poseidon2_specs.py         # Pure HorizenLabs, Plonky3, and t = 2 reference implementations + official KATs
-│   ├── verify_all.py              # Standalone verification of Theorems 1-4, SOTA tables, and RF = 2 practical attacks
-│   ├── solve_rf4_goldilocks.cpp   # OpenMP C++17 NTT bivariate resultant solver for RF = 4, RP in {0, 1}
-│   └── verify_output.txt          # Saved end-to-end execution transcript
+│   ├── Makefile                   # One-command pytest, witness verification, C++17 builds, and PDF build
+│   ├── solve_poseidon2_31.cpp     # OpenMP C++17 KoalaBear t=16, 24 NTT + PRS + Half-GCD solver
+│   ├── solve_poseidon2_64.cpp     # OpenMP C++17 Goldilocks mixed-radix NTT + PRS + Half-GCD solver
+│   ├── solve_m31_16.cpp           # OpenMP C++17 Mersenne31 3-prime CRT NTT + Newton solver
+│   ├── solve_rf4_goldilocks.cpp   # Standalone 4-core Goldilocks RF=4, RP in {0,1} solver
+│   └── verify_all.py              # CLI wrapper running pytest and both witness verifiers
 └── paper/
-    ├── main.tex                   # IACR ePrint LaTeX manuscript
+    ├── main.tex                   # Unified IACR ePrint v2 LaTeX manuscript
     ├── references.bib             # BibTeX bibliography
-    ├── main.bbl                   # Pre-generated bibliography for single-pass LaTeX builds
-    └── main.pdf                   # Compiled 16-page manuscript
+    ├── tables/witness_table.tex   # Auto-generated 25-row LaTeX witness table
+    ├── main.bbl                   # Pre-generated bibliography
+    └── main.pdf                   # Compiled manuscript
 ```
 
 ## Reproducing All Verifications
 
-### Requirements
-
-- Python 3.8+ (standard library only; no external packages required)
-- `g++` (C++17 with OpenMP support, e.g., GCC 9+)
-- TeX Live (`pdflatex`, `bibtex`, `tikz`, `lmodern`) to recompile the paper
-
-### Run the Complete Verification Suite
-
 ```bash
-cd code
-make all
+# Run the complete deterministic verification suite (21 pytest checks + all 25 witness entries)
+pytest -v
+
+# Run the standalone zero-dependency verifier on the 16 multi-core CPU witness entries + 4 official KATs
+python3 scripts/verify_witnesses.py data/witnesses.json
+
+# Verify all 25 witness entries (39 distinct inputs) and regenerate paper/tables/witness_table.tex
+python3 scripts/ingest_witnesses.py
+
+# Compile all four C++17 OpenMP solvers (without re-running multi-minute searches)
+cd code && make build-cpp
+
+# Compile the unified v2 paper
+cd code && make paper
 ```
-
-To run individual stages:
-
-```bash
-# Python verification (official KATs, Theorems 1-4, 2026/1905 Table 2 & 3 reproduction,
-# SOTA tables, RF=2 RP=1..3 collisions/preimages, cross-check of C++ RF=4 witnesses)
-python3 verify_all.py
-
-# C++17 high-round arbitrary-target Goldilocks solver (RF=4, RP=0 and RF=4, RP=1)
-g++ -O3 -std=c++17 -fopenmp solve_rf4_goldilocks.cpp -o /tmp/solve_rf4_goldilocks
-/tmp/solve_rf4_goldilocks
-```
-
-To regenerate `code/verify_output.txt` end-to-end:
-
-```bash
-cd code
-make verify-log
-```
-
-## Compiling the Paper
-
-```bash
-cd paper
-pdflatex main.tex
-bibtex main
-pdflatex main.tex
-pdflatex main.tex
-```
-
-The resulting `paper/main.pdf` builds cleanly with zero undefined references or citations.
-
-## License
-
-- Source code (`code/`): [MIT License](LICENSE).
-- Manuscript (`paper/`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-
-Contact: [xcc2020@mail.ustc.edu.cn](mailto:xcc2020@mail.ustc.edu.cn).
