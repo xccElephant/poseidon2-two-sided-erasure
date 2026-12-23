@@ -1,6 +1,7 @@
 # Two-Sided Full-Round Erasure on Poseidon2
 
-**Author:** Chucheng Xiang (`xcc2020@mail.ustc.edu.cn`, ORCID: [0009-0000-3310-5528](https://orcid.org/0009-0000-3310-5528))
+**Author:** Chucheng Xiang (`xcc2020@mail.ustc.edu.cn`, ORCID: [0009-0000-3310-5528](https://orcid.org/0009-0000-3310-5528))  
+**ePrint:** IACR Cryptology ePrint Archive, Paper 2026/3510 — [https://eprint.iacr.org/2026/3510](https://eprint.iacr.org/2026/3510) (short URL: [https://ia.cr/2026/3510](https://ia.cr/2026/3510), `v2`)
 
 Standalone manuscript (`v2`) and pure-specification verification suite for:
 
@@ -78,4 +79,18 @@ cd code && make build-cpp
 
 # Compile the unified v2 paper
 cd code && make paper
+```
+
+## Citation
+
+If you use this paper or verification suite in your work, please cite IACR Cryptology ePrint Archive, Paper 2026/3510 ([https://eprint.iacr.org/2026/3510](https://eprint.iacr.org/2026/3510), short URL [https://ia.cr/2026/3510](https://ia.cr/2026/3510)):
+
+```bibtex
+@misc{cryptoeprint:2026/3510,
+      author = {Chucheng Xiang},
+      title = {Two-Sided Full-Round Erasure on Poseidon2: Improved Algebraic Collision, Preimage, and Gröbner-Basis Attacks on Poseidon2-64 ($t = 8$) and Poseidon2-31 ($t = 16, 24$)},
+      howpublished = {Cryptology {ePrint} Archive, Paper 2026/3510},
+      year = {2026},
+      url = {https://eprint.iacr.org/2026/3510}
+}
 ```
