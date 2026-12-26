@@ -8,7 +8,9 @@ from poseidon2_erasure.attacks import (
     check_t16_rf3_all6_pairs,
     eval_from_post_E1_sbox,
     gl8_2d_nullspace_basis,
+    sample_t16_rf3_s3_skip,
     solve_t16_cff_pair23_instances,
+    trace_t16_rf3_s3_degrees,
 )
 from poseidon2_erasure.complexity import kb24_rf4_setup_costs
 from poseidon2_erasure.linalg import (
@@ -125,13 +127,55 @@ def test_t16_cff_pair23_solver():
 
 
 def test_t16_2026_306_rf3_zero_of_six_solutions():
-    """Verify ePrint 2026/306 r_F=3 skip has 0/6 solutions on official Plonky3 KB-16 and M31-16."""
+    """Verify full 4-lane (s = 4, IN = 0, nu = 16) r_F = 3 skip has 0/6 solutions on official Plonky3 KB-16 and M31-16."""
+    expected_lanes = {
+        "kb": {
+            (0, 1): [2, 0, 0, 2],
+            (0, 2): [0, 2, 0, 0],
+            (0, 3): [2, 0, 2, 2],
+            (1, 2): [2, 0, 0, 0],
+            (1, 3): [2, 2, 0, 2],
+            (2, 3): [0, 0, 0, 2],
+        },
+        "m31": {
+            (0, 1): [2, 2, 0, 2],
+            (0, 2): [0, 2, 0, 2],
+            (0, 3): [2, 0, 0, 0],
+            (1, 2): [2, 0, 4, 0],
+            (1, 3): [0, 4, 0, 0],
+            (2, 3): [2, 0, 0, 0],
+        },
+    }
     for field in ("kb", "m31"):
         perm = make_plonky3_31(field, 16, RF=6, RP=0)
         res = check_t16_rf3_all6_pairs(perm)
         assert len(res) == 6
-        for pair, (_lane_counts, total_sols) in res.items():
-            assert total_sols == 0, f"Unexpected r_F=3 solution on {field} pair={pair}"
+        for pair, (lane_counts, total_sols) in res.items():
+            assert lane_counts == expected_lanes[field][pair]
+            assert total_sols == 0, f"Unexpected full 4-lane r_F=3 solution on {field} pair={pair}"
+
+
+def test_t16_2026_306_rf3_s3_official_solutions_and_degrees():
+    """
+    Verify partial 3-lane (s = 3, IN = 0, nu = 16) r_F = 3 skip on official Plonky3 KB-16 and M31-16:
+    relaxing E_2 to 3 lanes leaves t = V_2[3] free, yielding multiple distinct verified solutions
+    with exact Lemma 3.2 Case 2 (s = 3) in0_degs entering I_0..I_3:
+      - KB-16: skipped vars [0, 0, 1, 3], unskipped u_3 [2, 6, 18, 54] ((d-1)*d^2 = 18 after I_1)
+      - M31-16: skipped vars [0, 0, 1, 5], unskipped u_3 [4, 20, 100, 500] ((d-1)*d^2 = 100 after I_1)
+    """
+    for field, exp_skipped, exp_unskipped in [
+        ("kb", [0, 0, 1, 3], [2, 6, 18, 54]),
+        ("m31", [0, 0, 1, 5], [4, 20, 100, 500]),
+    ]:
+        perm = make_plonky3_31(field, 16, RF=6, RP=6)
+        sols = sample_t16_rf3_s3_skip(perm, pair=(1, 2), max_t=300, num_solutions=2, free_lane=3)
+        assert len(sols) == 2
+        assert sols[0]["t_val"] != sols[1]["t_val"]
+        assert sols[0]["U"] != sols[1]["U"]
+        degs = trace_t16_rf3_s3_degrees(perm, sols[0], num_int=4, seed=2026)
+        for skipped_var in (0, 1, 2):
+            assert degs[skipped_var] == exp_skipped
+        assert degs[3] == exp_unskipped
 
 
 def test_t24_rf3_and_rf4_auto_rp2_and_setup_cost():

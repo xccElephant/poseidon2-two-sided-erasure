@@ -7,6 +7,7 @@ from poseidon2_erasure.complexity import (
     compute_poseidon64_sota,
     log2_M,
     log2_villard_1905,
+    rf3_per_lane_solvability_prob,
 )
 from poseidon2_erasure.countermeasure import audit_countermeasure_width
 from poseidon2_erasure.specs_31 import P_KB, P_M31
@@ -60,9 +61,14 @@ def test_poseidon31_sota_bounds():
     assert s[2.81]["kb16_rf8_col_ours_exactp"][0] == 0
     assert s[2.0]["kb16_rf8_col_ours"][0] == 0 and abs(s[2.0]["kb16_rf8_col_ours"][1] - 122.78) < 0.02
     assert s[2.81]["kb16_rf8_col_l55"][0] == -1 and s[2.0]["kb16_rf8_col_l55"][0] == -1
+    assert s[2.81]["kb16_rf8_col_l55_sponge"][0] == -1 and s[2.0]["kb16_rf8_col_l55_sponge"][0] == -1
 
-    # Row 2 & 3: KB-16 RF=6 (dual official-RC vs generic-RC L5.5 comparison)
+    # Row 2 & 3: KB-16 RF=6 (official-RC C_noFF s=3, 2-perm sponge, and generic-RC s=4 L5.5 comparison)
     assert s[2.81]["kb16_rf6_col_vil_base"][0] == 1 and s[2.81]["kb16_rf6_col_vil_ours"][0] == 3
+    assert s[2.81]["kb16_rf6_col_l55_official_s3"][0] == 1 and s[2.0]["kb16_rf6_col_l55_official_s3"][0] == 6
+    assert abs(s[2.81]["kb16_rf6_col_l55_official_s3"][1] - 121.42) < 0.02
+    assert abs(s[2.0]["kb16_rf6_col_l55_official_s3"][1] - 118.12) < 0.02
+    assert s[2.81]["kb16_rf6_col_l55_sponge"][0] == -1 and s[2.0]["kb16_rf6_col_l55_sponge"][0] == 3
     assert s[2.81]["kb16_rf6_col_l55_generic"][0] == 3 and s[2.0]["kb16_rf6_col_l55_generic"][0] == 9
     assert s[2.81]["kb16_rf6_col_4gb_base"][0] == -1 and s[2.81]["kb16_rf6_col_4gb_ours"][0] == 1
     assert s[2.0]["kb16_rf6_col_4gb_base"][0] == 3 and s[2.0]["kb16_rf6_col_4gb_ours"][0] == 7
@@ -71,7 +77,16 @@ def test_poseidon31_sota_bounds():
     assert s[2.81]["m31_rf6_col_vil_base"][0] == -1 and s[2.81]["m31_rf6_col_vil_ours"][0] == 0
     assert s[2.0]["m31_rf6_col_vil_ours"][0] == 1
     assert f"{s[2.0]['m31_rf6_col_vil_ours'][1]:.2f}" == "123.95"
+    assert s[2.81]["m31_rf6_col_l55_official_s3"][0] == -1 and s[2.0]["m31_rf6_col_l55_official_s3"][0] == 0
+    assert abs(s[2.0]["m31_rf6_col_l55_official_s3"][1] - 120.74) < 0.02
+    assert s[2.81]["m31_rf6_col_l55_sponge"][0] == -1 and s[2.0]["m31_rf6_col_l55_sponge"][0] == -1
     assert s[2.81]["m31_rf6_col_l55_generic"][0] == -1 and s[2.0]["m31_rf6_col_l55_generic"][0] == 3
+
+    # Exact per-lane and 4-lane s=4 solvability probabilities
+    assert rf3_per_lane_solvability_prob(3) == 0.5
+    assert rf3_per_lane_solvability_prob(5) == 0.375
+    assert abs(s["rf3_s4_prob_kb"] - 1 / 16) < 1e-12
+    assert abs(s["rf3_s4_prob_m31"] - 81 / 4096) < 1e-12
 
     # Row 5: KB-24 RF=8 (r_F=4, auto r_P=2 -> Vil 3->5, 4vGB -1->3 / 5->9)
     assert s[2.81]["kb24_rf8_col_vil_base"][0] == 3 and s[2.81]["kb24_rf8_col_vil_ours"][0] == 5

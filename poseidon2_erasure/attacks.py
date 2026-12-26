@@ -6,7 +6,9 @@ Algebraic attack constructions for Two-Sided Full-Round Erasure on:
 Includes:
   - Closed-form O(1) r_F = 2 forward skip on t = 16 for both pair=(1,2) (C_noFF)
     and pair=(2,3) (C_FF with det(M_4^{-2}[0:2,2:4]) != 0 + O(1) univariate solver)
-  - Exhaustive 6-pair check of ePrint 2026/306 r_F = 3 solvability on official Plonky3 RCs
+  - Exhaustive 6-pair check of the full 4-lane (s = 4) r_F = 3 forward skip on
+    unconstrained t = 16 inputs (IN = 0, nu = 16) plus a constructive s = 3 partial
+    E_2 skip sampler on official Plonky3 RCs
   - t = 24 closed-form r_F = 3 skip and r_F = 4 skip (auto r_P = 2, D_setup <= 3^12)
   - Goldilocks t = 8 RF = 2, RP = 1..3 practical solvers and RF = 2, RP = 5 2D nullspace skip
 
@@ -411,9 +413,33 @@ def solve_t16_cff_pair23_instances(perm, h0, h1, trials: int = 40, seed: int = 7
 
 def check_t16_rf3_all6_pairs(perm):
     """
-    Exhaustively check ePrint 2026/306 Lemma 3.2 Case 3 (r_F = 3 forward skip)
-    across all 6 block pairs on a t = 16 permutation's official round constants.
-    Returns dict mapping (a, b) -> (lane_root_counts, total_solutions).
+    Exhaustively check the FULL 4-lane (s = 4) r_F = 3 forward (X, -X) skip on
+    unconstrained t = 16 inputs (IN = 0, nu = 16; 12 free input constants
+    U^{(o0)}, U^{(o1)}, U^{(a)}) across all 6 block pairs on official Plonky3 RCs.
+
+    Setting & exact derivation:
+      - Unlike CICO-4 (IN = 4, nu = 12, which skips at most r_F = 2 rounds per
+        ePrint 2026/306 Table 2), unconstrained inputs (IN = 0, nu = 16, as in
+        TruncatedPermutation C_noFF collisions or Table 4 compression mode)
+        yield 12 constant degrees of freedom:
+          * E_0: 4 linear equations on (U^{(o0)}, U^{(o1)}, U^{(a)}) (det B = 5),
+            leaving (S^{(0)}_{o0}, S^{(0)}_{o1}) free in F_p^8.
+          * E_1: 4 linear equations V_1 = M_4(S^{(0)}_{o0} + S^{(0)}_{o1})
+            = -(C1[a] + C1[b]) / 2, leaving b_{o0} = M_4 S^{(0)}_{o0} + V_1 + C1[o0]
+            free in F_p^4 with constant sum
+              b_{o0} + b_{o1} = 3 * V_1 + C1[o0] + C1[o1] =: Delta.
+          * E_2 (full 4-lane s = 4): fixing all 4 coordinates of
+            V_2 = M_4(b_{o0}^d + (Delta - b_{o0})^d) = -(C2[a] + C2[b]) / 2
+            decouples via M_4^{-1} into 4 univariate equations
+              b_{o0}[i]^d + (Delta[i] - b_{o0}[i])^d = K_2[i],  i in {0, 1, 2, 3}.
+      - In ePrint 2026/306 Lemma 3.2, this full 4-lane skip corresponds to
+        Case 2 (s = 0, (3, [1]^4)) at R_F = 8 (R_f = 4) and Case 3
+        (floor(16/4) = 4 > 3 = R_f, ((3, 6), [alpha]^4)) at R_F = 6 (R_f = 3).
+      - This check does NOT rule out partial s < 4 skips in E_2, where 4 - s
+        coordinates of V_2 remain free and parametrize K_2 = M_4^{-1} V_2
+        (see sample_t16_rf3_s3_skip).
+
+    Returns dict mapping (a, b) -> (lane_root_counts, total_4lane_solutions).
     """
     p, d = perm.p, perm.d
     M4_inv = perm.M4_inv
@@ -436,6 +462,160 @@ def check_t16_rf3_all6_pairs(perm):
             tot *= c
         out[(a, b)] = (lane_counts, tot)
     return out
+
+
+def sample_t16_rf3_s3_skip(perm, pair=(1, 2), max_t: int = 300, num_solutions: int = 2, free_lane: int = 3):
+    """
+    Construct concrete partial 3-lane (s = 3) r_F = 3 forward skips on t = 16
+    (IN = 0, nu = 16) for unmodified official Plonky3 constants.
+
+    Imposing only the 3 lanes j != free_lane of V_2 = -(C2[a] + C2[b]) / 2 leaves
+    t := V_2[free_lane] in F_p free, parametrizing K_2(t) = M_4^{-1} V_2(t) while
+    Delta = 3 * V_1 + C1[o0] + C1[o1] remains constant. For R_F = 6 with 0 not in pair,
+    each solution realizes ePrint 2026/306 Lemma 3.2 Case 2 (s = 3), i.e., a
+    ((3, 5), [alpha]^3 + [(alpha - 1) * alpha^2]) round skip.
+
+    Returns a list of dicts (up to num_solutions) containing t_val, S_o0, b_o0, U,
+    V2_vec, x_from_X2, and state_after_E1_sbox_polys.
+    """
+    p, d = perm.p, perm.d
+    M4_inv = perm.M4_inv
+    inv2 = inv_mod(2, p)
+    C1 = [perm.rc_ext_init[1][4 * j : 4 * j + 4] for j in range(4)]
+    C2 = [perm.rc_ext_init[2][4 * j : 4 * j + 4] for j in range(4)]
+    a, b = pair
+    o0, o1 = [idx for idx in range(4) if idx not in (a, b)]
+
+    V1 = [(-(C1[a][i] + C1[b][i]) * inv2) % p for i in range(4)]
+    Delta = [(3 * V1[i] + C1[o0][i] + C1[o1][i]) % p for i in range(4)]
+    V2_tgt = [(-(C2[a][i] + C2[b][i]) * inv2) % p for i in range(4)]
+
+    solutions = []
+    for t_val in range(1, max_t + 1):
+        V2_vec = list(V2_tgt)
+        V2_vec[free_lane] = t_val % p
+        K2_t = mat_vec(M4_inv, V2_vec, p)
+        b_o0 = []
+        ok = True
+        for i in range(4):
+            eq = poly_sub(poly_add(poly_pow([0, 1], d, p), poly_pow([Delta[i], (-1) % p], d, p), p), [K2_t[i]], p)
+            rts = find_roots_fp(eq, p, seed=1337)
+            if not rts:
+                ok = False
+                break
+            b_o0.append(rts[0])
+        if ok:
+            S_o0 = mat_vec(M4_inv, [(b_o0[i] - V1[i] - C1[o0][i]) % p for i in range(4)], p)
+            U, x_from_X2, post_E1 = build_t16_rf2_skip(perm, S_o0, pair=pair)
+            solutions.append(
+                {
+                    "t_val": t_val % p,
+                    "free_lane": free_lane,
+                    "pair": pair,
+                    "V1": V1,
+                    "Delta": Delta,
+                    "V2_vec": V2_vec,
+                    "b_o0": b_o0,
+                    "S_o0": S_o0,
+                    "U": U,
+                    "x_from_X2": x_from_X2,
+                    "post_E1": post_E1,
+                }
+            )
+            if len(solutions) >= num_solutions:
+                break
+    return solutions
+
+
+def trace_t16_rf3_s3_degrees(perm, sol: dict, num_int: int = 4, seed: int = 2026):
+    """
+    Symbolically verify a concrete s = 3 solution from sample_t16_rf3_s3_skip against
+    the full permutation through E_0..E_2 and trace exact univariate in0 degrees
+    entering I_0 .. I_{num_int - 1} for all 4 variables (3 skipped, 1 unskipped).
+    """
+    p, d = perm.p, perm.d
+    d_inv = pow(d, -1, p - 1)
+    M4, M4_inv = perm.M4, perm.M4_inv
+    a, b = sol["pair"]
+    o0, o1 = [idx for idx in range(4) if idx not in (a, b)]
+    free_lane = sol["free_lane"]
+    V2_vec = sol["V2_vec"]
+    x_from_X2 = sol["x_from_X2"]
+    C2 = [perm.rc_ext_init[2][4 * j : 4 * j + 4] for j in range(4)]
+
+    # Constant blocks o0, o1 right after E_2's S-box
+    x_ref = x_from_X2([0, 0, 0, 0])
+    s_ref = list(x_ref)
+    from .specs_31 import mds_light_permutation
+
+    s_ref = mds_light_permutation(s_ref, p, M4)
+    for r in range(3):
+        rc = perm.rc_ext_init[r]
+        s_ref = [pow((s_ref[i] + rc[i]) % p, d, p) for i in range(16)]
+        if r < 2:
+            s_ref = mds_light_permutation(s_ref, p, M4)
+
+    rng = random.Random(seed)
+    consts = [rng.randrange(p) for _ in range(4)]
+    c_a = [(V2_vec[i] + C2[a][i]) % p for i in range(4)]
+
+    in0_by_var = {}
+    for var_idx in range(4):
+        wa, wb = [], []
+        for lane in range(4):
+            if lane == free_lane:
+                if var_idx == free_lane:
+                    pa = poly_pow([(V2_vec[lane] + C2[a][lane]) % p, 1], d, p)
+                    pb = poly_pow([(V2_vec[lane] + C2[b][lane]) % p, (-1) % p], d, p)
+                else:
+                    va = pow((consts[lane] + V2_vec[lane] + C2[a][lane]) % p, d, p)
+                    vb = pow((-consts[lane] + V2_vec[lane] + C2[b][lane]) % p, d, p)
+                    pa = [va] if va else []
+                    pb = [vb] if vb else []
+                wa.append(pa)
+                wb.append(pb)
+            else:
+                if lane == var_idx:
+                    wa.append([0, 1])
+                    wb.append([0, (-1) % p])
+                else:
+                    wa.append([consts[lane]] if consts[lane] else [])
+                    wb.append([(-consts[lane]) % p] if consts[lane] else [])
+
+        blocks = [None] * 4
+        blocks[o0] = [[v] if v else [] for v in s_ref[4 * o0 : 4 * o0 + 4]]
+        blocks[o1] = [[v] if v else [] for v in s_ref[4 * o1 : 4 * o1 + 4]]
+        blocks[a] = wa
+        blocks[b] = wb
+        s_after_e2 = poly_mds_light([q for blk in blocks for q in blk], p, M4)
+
+        # Bit-for-bit verification of post-E_2 state against raw permutation
+        for _ in range(3):
+            tv = rng.randrange(p)
+            vals = list(consts)
+            vals[var_idx] = tv
+            u_in = [
+                vals[i] if i == free_lane else (pow(vals[i], d_inv, p) - c_a[i]) % p
+                for i in range(4)
+            ]
+            st = mds_light_permutation(x_from_X2(mat_vec(M4_inv, u_in, p)), p, M4)
+            for r in range(3):
+                rc = perm.rc_ext_init[r]
+                st = [pow((st[i] + rc[i]) % p, d, p) for i in range(16)]
+                st = mds_light_permutation(st, p, M4)
+            from .linalg import poly_eval
+
+            assert st == [poly_eval(q, tv, p) for q in s_after_e2]
+
+        s_cur = [list(q) for q in s_after_e2]
+        in0_degs = []
+        for r in range(min(num_int, len(perm.rc_int))):
+            in0_degs.append(len(s_cur[0]) - 1)
+            s_cur[0] = poly_pow(poly_add(s_cur[0], [perm.rc_int[r]], p), d, p)
+            s_cur = poly_internal_matmul(s_cur, perm.diag_v, p)
+        in0_by_var[var_idx] = in0_degs
+
+    return in0_by_var
 
 
 def build_t24_rf3_skip(perm, seed: int = 2424):
