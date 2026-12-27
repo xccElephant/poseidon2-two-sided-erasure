@@ -277,3 +277,53 @@ def compute_poseidon31_sota():
             "m31_gb_speedup_bits": 4 * l5 * w,
         }
     return out
+
+
+def compute_pqpok_ci_sota():
+    """
+    Compute complete Track B PQ-PoK / Fiat-Shamir Correlation Intractability
+    SOTA metrics for Plonky3 DuplexChallenger (a_0 = a_1 in F_{p^4}, generic p^4)
+    and GL-8 DuplexChallenger<8,4> strict-sponge SumCheck (y_top = 0^4, generic 2^256).
+    """
+    tgt_kb = 4.0 * math.log2(P_KB)
+    tgt_m31 = 4.0 * math.log2(P_M31)
+    p2_kb = 2.0 * math.log2(P_KB)
+    p2_m31 = 2.0 * math.log2(P_M31)
+    l3, l5, l7 = math.log2(3), math.log2(5), math.log2(7)
+
+    specs = [
+        ("kb16_strict_sponge", 3, 8, 20, 1, 0, tgt_kb, p2_kb),
+        ("kb16_compression", 3, 8, 20, 2, 0, tgt_kb, p2_kb),
+        ("m31_16_strict_sponge", 5, 8, 14, 1, 0, tgt_m31, p2_m31),
+        ("m31_16_compression", 5, 8, 14, 2, 0, tgt_m31, p2_m31),
+        ("kb24_strict_sponge_rf2", 3, 8, 23, 2, 0, tgt_kb, p2_kb),
+        ("kb24_strict_sponge_rf3", 3, 8, 23, 3, 0, tgt_kb, p2_kb),
+        ("kb24_compression_rf4", 3, 8, 23, 4, 2, tgt_kb, p2_kb),
+        ("gl8_strict_sponge_sumcheck", 7, 8, 22, 0, 0, 256.0, 128.0),
+    ]
+
+    out = {
+        "target_kb_bits": tgt_kb,
+        "target_m31_bits": tgt_m31,
+        "kb24_rf3_setup_degrees": [3, 3, 3, 3, 9, 9, 9, 9],
+        "kb24_rf3_setup_bezout": 3**12,
+        "kb24_rf3_setup_fglm_281_bits": 2.81 * 12 * l3,
+        "kb24_rf3_full_di2_bits": 2.0 * (4 * 4 + 23) * l3,
+        "kb24_rf3_full_di2_n4_bits": 2.0 + 2.0 * (4 * 4 + 23) * l3,
+    }
+    for key, d, rf, rp_full, rF, rP, tgt, p2 in specs:
+        ld = math.log2(d)
+        row = {}
+        for label, back in (("base", 0), ("ours", 1)):
+            rem = rf - rF - back
+            row[label] = {
+                "rf_rem": rem,
+                "vil_281": max_rp_below(lambda r: p2 + log2_villard_1905(rem, max(0, r - rP), d, 2.81), tgt, rp_full),
+                "vil_200": max_rp_below(lambda r: p2 + log2_villard_1905(rem, max(0, r - rP), d, 2.0), tgt, rp_full),
+                "gb4_281": max_rp_below(lambda r: 2.81 * (4 * rem + max(0, r - rP)) * ld, tgt, rp_full),
+                "gb4_237": max_rp_below(lambda r: 2.371339 * (4 * rem + max(0, r - rP)) * ld, tgt, rp_full),
+                "gb4_200": max_rp_below(lambda r: 2.0 * (4 * rem + max(0, r - rP)) * ld, tgt, rp_full),
+            }
+        out[key] = row
+    return out
+

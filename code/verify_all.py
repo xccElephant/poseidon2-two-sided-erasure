@@ -18,6 +18,8 @@ def main() -> int:
         [sys.executable, "-m", "pytest", "-v"],
         [sys.executable, str(ROOT / "scripts" / "verify_witnesses.py"), str(ROOT / "data" / "witnesses.json")],
         [sys.executable, str(ROOT / "scripts" / "ingest_witnesses.py"), "--check-only"],
+        [sys.executable, "-O", str(ROOT / "verify_pqpok_ci.py")],
+        [sys.executable, "-O", str(ROOT / "verify_poseidon2_bls3.py")],
     ]
     for cmd in cmds:
         rc = subprocess.call(cmd, cwd=str(ROOT))

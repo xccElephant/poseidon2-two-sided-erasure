@@ -31,5 +31,11 @@ jobs:
       - name: Run unified witness ingestion verifier (25 entries / 39 distinct inputs)
         run: python3 scripts/ingest_witnesses.py --check-only
 
-      - name: Build all four C++17 OpenMP bivariate resultant solvers
+      - name: Run standalone PQ-PoK / Fiat-Shamir CI verifier (9 DuplexChallenger witnesses + skips + SumCheck)
+        run: python3 -O verify_pqpok_ci.py
+
+      - name: Run standalone Poseidon2-256 BLS12-381 verifier (192 RC3 + KAT + 8 witness entries / 13 inputs)
+        run: python3 -O verify_poseidon2_bls3.py
+
+      - name: Build all five C++17 OpenMP solvers
         run: cd code && make build-cpp

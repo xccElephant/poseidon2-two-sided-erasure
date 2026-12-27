@@ -12,11 +12,12 @@ CPP_TARGETS := \
 	$(BUILD_DIR)/solve_rf4_goldilocks \
 	$(BUILD_DIR)/solve_poseidon2_31 \
 	$(BUILD_DIR)/solve_poseidon2_64 \
-	$(BUILD_DIR)/solve_m31_16
+	$(BUILD_DIR)/solve_m31_16 \
+	$(BUILD_DIR)/solve_poseidon2_bls3
 
 .PHONY: all test verify-witnesses build-cpp verify-cpp-rf4 paper clean
 
-# Fast deterministic CI verification (pure-Python tests + all 25 witness entries + C++17 build check)
+# Fast deterministic CI verification (pure-Python tests + all 42 witness entries + C++17 build check)
 all: test verify-witnesses build-cpp
 
 test:
@@ -25,6 +26,8 @@ test:
 verify-witnesses:
 	cd .. && $(PYTHON) scripts/verify_witnesses.py data/witnesses.json
 	cd .. && $(PYTHON) scripts/ingest_witnesses.py --check-only
+	cd .. && $(PYTHON) -O verify_pqpok_ci.py
+	cd .. && $(PYTHON) -O verify_poseidon2_bls3.py
 
 $(BUILD_DIR):
 	mkdir -p $(BUILD_DIR)
@@ -41,6 +44,9 @@ $(BUILD_DIR)/solve_poseidon2_64: solve_poseidon2_64.cpp | $(BUILD_DIR)
 
 $(BUILD_DIR)/solve_m31_16: solve_m31_16.cpp | $(BUILD_DIR)
 	$(CXX) -O3 -std=c++17 -fopenmp $< -o $@
+
+$(BUILD_DIR)/solve_poseidon2_bls3: solve_poseidon2_bls3.cpp rc3_bls12.hpp | $(BUILD_DIR)
+	$(CXX) $(CXXFLAGS) $< -o $@
 
 build-cpp: $(CPP_TARGETS)
 

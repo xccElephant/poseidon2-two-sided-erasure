@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "poseidon2-erasure"
-version = "2.1.0"
-description = "Pure-specification verification suite for Two-Sided Full-Round Erasure on Poseidon2-64 (t = 8, 2) and Poseidon2-31 (t = 16, 24)"
+version = "2.2.0"
+description = "Pure-specification verification suite for Two-Sided Full-Round Erasure, PQ-PoK Fiat-Shamir CI, and Eigenvector Skipping on Poseidon2-256 (t = 3), Poseidon2-64 (t = 8, 2), and Poseidon2-31 (t = 16, 24)"
 readme = "README.md"
 license = {text = "MIT"}
 authors = [

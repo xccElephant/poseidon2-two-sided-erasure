@@ -23,7 +23,7 @@
   linkcolor=blue!60!black,
   citecolor=green!45!black,
   urlcolor=blue!60!black,
-  pdftitle={Two-Sided Full-Round Erasure on Poseidon2: Improved Algebraic Collision, Preimage, and Grobner-Basis Attacks on Poseidon2-64 (t = 8) and Poseidon2-31 (t = 16, 24)},
+  pdftitle={Two-Sided Full-Round Erasure and Eigenvector Skipping on Poseidon2: Collision, Preimage, Grobner-Basis, and Fiat-Shamir Correlation Intractability Attacks Across All EF Field Families (256, 64, and 31 Bits)},
   pdfauthor={Chucheng Xiang}
 }
 
@@ -50,8 +50,8 @@
 \newcommand{\wt}{\mathrm{wt}}
 
 \title{\bfseries Two-Sided Full-Round Erasure on Poseidon2:\\
-Improved Algebraic Collision, Preimage, and Gr{\"o}bner-Basis\\
-Attacks on Poseidon2-64 ($t = 8$) and Poseidon2-31 ($t = 16, 24$)}
+Collision, Preimage, Gr{\"o}bner-Basis, and Fiat--Shamir Correlation\\
+Intractability Attacks on Poseidon2-256, Poseidon2-64, and Poseidon2-31}
 
 \author{
   Chucheng Xiang\\
@@ -59,7 +59,7 @@ Attacks on Poseidon2-64 ($t = 8$) and Poseidon2-31 ($t = 16, 24$)}
   ORCID: \href{https://orcid.org/0009-0000-3310-5528}{0009-0000-3310-5528}
 }
 
-\date{December 27, 2026\\[-0.15em]\small (Version 3; revised from v2, December 22, 2026)}
+\date{December 27, 2026\\[-0.15em]\small (Version 4; revised from v3, December 27, 2026 --- adds PQ-PoK / Fiat--Shamir CI and Poseidon2-256 $t = 3$)}
 
 \begin{document}
 \maketitle
@@ -82,11 +82,13 @@ Composing backward erasure with forward skips yields \emph{Two-Sided Full-Round 
   \item \textbf{Poseidon2-64 ($t = 8, \alpha = 7$, Goldilocks, HorizenLabs \& Plonky3):} At $R_F = 8$, 256-bit collisions ($< 2^{128}$) gain $+2$ partial rounds, reaching $R_P = 1$ ($2^{125.9}$ at $\omega = 2.81$) and $R_P = 2$ ($2^{127.5}$ at $\omega = 2.0$) across $C_{\FF}$, \texttt{TruncatedPermutation}, and 2-block sponges (via a $2^{77.6}$ Perm-1 Villard precomputation); at $R_F = 6$, collisions reach $R_P = 4$ / $5$. Arbitrary-target 256-bit preimages ($< 2^{256}$) on $C_{\FF}$ gain $+1$ partial round ($\approx 204\times$ faster at $\omega = 2.81$), reaching $R_P = 14$ ($2^{252.2}$) and $R_P = 16$ ($2^{252.7}$) via $0/36$ singular $2\times 2$ submatrices of $3 M_4^2$.
   \item \textbf{Poseidon2-31 ($t = 16$ KoalaBear $\alpha = 3$ \& M31 $\alpha = 5$; Plonky3 $t = 24$ KoalaBear):} Composing Theorem~\ref{thm:back-erasure-1b} with a closed-form $O(1)$ $r_F = 2$ forward skip yields the \textbf{first $R_F = 8$ 248-bit collision break on KoalaBear-16} ($R_P = 0$, $2^{123.92}$ at $\omega = 2.81$ / $2^{122.78}$ at $\omega = 2.0$, vs.\ none previously), the \textbf{first $R_F = 6$ $\omega = 2.81$ collision break on M31-16} ($R_P = 0$ at $2^{120.95}$; $R_P = 1$ at $2^{123.95}$ for $\omega = 2.0$), and on \textbf{KoalaBear-24 ($R_F = 8$)} an $r_F = 4$ skip that auto-skips $r_P = 2$ partial rounds (with explicit $E_3$ setup degree $D_{\mathrm{setup}} \le 3^{12}$, all setup costs $< 2^{124}$), reaching $R_P = 5$ (Villard, $\omega = 2.81$) and $R_P = 9$ (4-var GB, $\omega = 2.0$, $+4$ rounds over ePrint~2026/306 Lemma~5.5). Moreover, for unconstrained $t = 16$ inputs ($\mathrm{IN} = 0, \nu = 16$) on unmodified official Plonky3 constants, we show that the full 4-lane ($s = 4$) $r_F = 3$ skip $(3, [1]^4)$ / $((3, 6), [\alpha]^4)$ of ePrint~2026/306 has $0/6$ solutions over $\F_p$, whereas relaxing $E_2$ to $s = 3$ lanes yields $\Theta(p)$ official-RC solutions for $((3, 5), [\alpha]^3 + [(\alpha - 1)\alpha^2])$ (and our closed-form $r_F = 2$ skip guarantees $p^4$ solutions for every constant vector and supports $C_{\FF}$ collisions via block placement $\mathrm{pair} = (2, 3)$, $\sim 0.35 p^4 \gg p^3$ instances).
   \item \textbf{Weighted Gr{\"o}bner Bases (\textnormal{\textsc{CheapLunch}}):} We prove $V(Q^{\mathrm{top}}) = \{0\}$ over $\overline{\F}_p$ (exhaustively over all $1{,}296$ root-of-unity branches in $\F_{p^2}$ for KoalaBear-16 $\CICO$-8) and establish exact $\alpha^4$ ideal-degree drops ($\alpha^{4\omega}$ speedups, $+4$ partial rounds) on $t = 8$ $\CICO$-4 ($2^{31.6}\times$), $t = 16$ KoalaBear $\CICO$-8 / $C_{\noFF}$ $0$-preimage ($2^{17.8}\times$), and $t = 16$ M31 ($2^{26.1}\times$), while proving why single-element $\CICO$-1 ($R_P = 13$) remains unaffected.
+  \item \textbf{PQ-PoK / Fiat--Shamir Correlation Intractability (EF Property~\#3):} Under exact upstream Plonky3 \texttt{DuplexChallenger} semantics (LIFO squeezing and \texttt{num\_absorbed} length tag), Theorem~\ref{thm:back-erasure-1b} directly erases $E_{R_F - 1}$ for the 124-bit challenge-equality relation $a_0 = a_1 \in \F_{p^4}$ (affecting independent-challenge RLC batching, WHIR 2-point OOD sampling, and EF \texttt{bounty2026} Bivariate Zero-Test $s = 2, r = 4$, while single-challenge power-batching $\alpha_j = c^j$ is unaffected). We introduce arbitrary-fixed-capacity strict-sponge skips ($r_F = 1$ on $t = 16$; $r_F = 2, 3$ on $t = 24$, with exact $r_F = 3$ setup degrees $[3,3,3,3,9,9,9,9]$, B{\'e}zout $3^{12} = 531{,}441 \approx 2^{19.02}$, FGLM $2^{53.45}$ at $\omega = 2.81$, full $8/8$ Jacobian rank over KoalaBear, and a verified full-rank $\F_{11}$ solution). On KoalaBear-24 ($R_F = 8, R_P = 23$), strict-sponge $r_F = 3$ + Theorem~\ref{thm:back-erasure-1b} breaks $20/31$ rounds at $\omega = 2.81$ ($25/31$ in compression mode), $24/31$ rounds at $\omega = 2.37134$, and reaches the idealized $D_I^2$ ($\omega = 2.0, C = 1$) lower-bound threshold at $31/31$ rounds ($123.627 < 123.955$ bits; $0.328$-bit margin, while the $n = 4$ FGLM prefactor gives $125.63 > 123.96$). We also resolve Kalsta's (2026) open problem on Structured-CICO Fiat--Shamir SumCheck via an $O(1)$ degree-3 $E_0$-skip on KoalaBear-24 for arbitrary $S_{\text{false}}$ and arbitrary fixed capacity, and establish the exact Goldilocks-8 \texttt{DuplexChallenger<8,4>} strict-sponge boundary ($r_F = 0$, giving $25/30$ rounds at $\omega = 2.0$ via Theorem~\ref{thm:back-erasure-1a} alone).
+  \item \textbf{Poseidon2-256 ($t = 3, \alpha = 5$, HorizenLabs BLS12-381):} Along the $\lambda = 1$ eigenvector $(0, 1, -1)$ of $M_E = \circmat(2, 1, 1)$, tuning the single free scalar $b_0$ skips both $E_0$ and $E_1$ with constant feed-forward input in both Davies--Meyer $C_{\FF}$ ($M_C = I$) and Jive compression, inducing persistent leading-term cancellation: $\deg_U = 24\cdot 5^{R_P + 4}$ at $R_F = 8$ ($5.21\times$ vs.\ baseline $5^{R_P + 7}$, $5.167\times$ vs.\ lane-0 $\CICO$-1 $124\cdot 5^{R_P + 4}$), $4\cdot 5^{R_P + 3}$ at $R_F = 6$ ($6.25\times$), and $5^{R_P}$ at $R_F = 4$ ($125\times$, auto-skipping $I_0, I_1$). Under ePrint~2026/150 accounting, random fixed-target preimages succeed with probability $1 - e^{-1} \approx 63.2\%$ and guaranteed collisions via $g(U) = (f_U(U) - f_U(U_1))/(U - U_1)$ ($1.582\times$, $+0.66$ bits) reach $R_P = 41$ at $2^{127.77} < 2^{128}$ ($+1$ round across all four published models). Moreover, while ePrint~2023/323~\S3.1's $M_C$-invariance holds in the ideal-permutation model, for concrete Poseidon2 setting $M_C = M_E$ cancels the initial $M_E$ layer and skips 3 full rounds ($31.25\times$ at $R_F = 8$, $R_P = 42$; $625\times$ / 5 rounds at $R_F = 6$). A Riemann--Hurwitz genus-6 Fermat obstruction ($Y_1^5 + Y_2^5 = \Delta \neq 0$, covering both weight-2 and weight-1 branches) proves 2-full-round rational pullback skipping is tight for $M_C = I$ and Poseidon1-256 ($t = 3$).
 \end{itemize}
-We verify bit-for-bit compliance against all five official Plonky3 and HorizenLabs KAT vectors, validate \textbf{25 concrete witness entries (39 distinct witness inputs)} on 100\% unmodified official specifications---including the first full-$R_F = 8$ concrete witnesses on Plonky3 KoalaBear-16 ($R_F = 8, R_P = 2$, 10 rounds, $\deg(\Res) = 472{,}176$, $28.76\,\mathrm{s}$, 2 simultaneous $C_{\noFF} + C_{\FF}$ witnesses) and KoalaBear-24 ($R_F = 8, R_P = 2$, $5.78\,\mathrm{s}$), Mersenne31-16 ($R_F = 6, R_P = 0$, $4.24\,\mathrm{s}$, 2 witnesses), a 6-round ($R_F = 2, R_P = 4$) full 256-bit Goldilocks collision ($0.53\,\mathrm{s}$), 7-/8-round 128-bit projected Goldilocks collisions, and a flagship 6-full-round ($R_F = 6, R_P = 0$) arbitrary-target Goldilocks solve ($\deg(\Res) = 7^8 = 5{,}764{,}801$, $29.3\,\mathrm{min}$, 2 witnesses) on pure HorizenLabs---and prove exact minimum row-space Hamming weights for the $M_4 \otimes P_k$ countermeasure across all $t \in \{8, 12, 16, 20, 24\}$: contiguous truncation achieves weight $3$ ($t \in \{8, 12, 16\}$) and $4$ ($t \in \{20, 24\}$), while general strided truncation $\{r\cdot k + a, r\cdot k + b\}_{r=0}^3$ remains identically vulnerable (weight $2$).
+We verify bit-for-bit compliance against all six official Plonky3 and HorizenLabs KAT vectors, validate \textbf{42 concrete witness entries (61 distinct witness inputs)} on 100\% unmodified official specifications---comprising 25 Poseidon2-64/31 collision/preimage witness entries (39 inputs), \textbf{9 full 124-bit Plonky3 \texttt{DuplexChallenger} $a_0 = a_1$ witnesses} (3 KoalaBear-24 strict-sponge and 6 KoalaBear-16/M31-16 compression-mode at reduced-round $R_F = 4, R_P \in \{0, 1, 2\}$), and \textbf{8 concrete 255-bit HorizenLabs BLS12-381 Poseidon2-256 witnesses} (13 inputs, including a full $R_F = 8, R_P = 0$ 3-way 255-bit multicollision at $\deg = 15{,}624$ and $C'_{M_E}$ $R_F = 6, R_P \in \{2, 3\}$)---and prove exact minimum row-space Hamming weights for the $M_4 \otimes P_k$ countermeasure across all $t \in \{8, 12, 16, 20, 24\}$: contiguous truncation achieves weight $3$ ($t \in \{8, 12, 16\}$) and $4$ ($t \in \{20, 24\}$), while general strided truncation $\{r\cdot k + a, r\cdot k + b\}_{r=0}^3$ remains identically vulnerable (weight $2$).
 \end{abstract}
 
-\noindent\textbf{Keywords:} Poseidon2, Goldilocks, KoalaBear, Mersenne31, algebraic cryptanalysis, bivariate resultants, Villard algorithm, \textsc{CheapLunch} Gr{\"o}bner bases, full-round erasure, collision resistance, preimage resistance.
+\noindent\textbf{Keywords:} Poseidon2, BLS12-381, Goldilocks, KoalaBear, Mersenne31, algebraic cryptanalysis, bivariate resultants, Villard algorithm, \textsc{CheapLunch} Gr{\"o}bner bases, full-round erasure, eigenvector skipping, collision resistance, preimage resistance, Fiat--Shamir, correlation intractability, SumCheck.
 
 % ============================================================================
 \section{Introduction}
@@ -100,8 +102,9 @@ Arithmetization-oriented (AO) permutations over prime fields underpin modern zer
   \qquad P_k = I_k + \mathbf{1}_k\mathbf{1}_k^\top,
   \qquad t = 4k \ge 8,
 \end{equation}
-for full rounds, together with an upfront application of $M_E$ before the first S-box layer $E_0$. Two of the three official targets of the Ethereum Foundation's Poseidon Cryptanalysis Initiative~\cite{PoseidonSurvey2025} are Poseidon2 permutations:
+for full rounds, together with an upfront application of $M_E$ before the first S-box layer $E_0$ (and $M_E = \circmat(2, 1, 1)$ for $t = 3$). All three official field families of the Ethereum Foundation's Poseidon Cryptanalysis Initiative~\cite{PoseidonSurvey2025,EFBounty2026} have official Poseidon2 instantiations:
 \begin{itemize}[nosep,leftmargin=1.4em]
+  \item \textbf{Poseidon2-256:} 255-bit BLS12-381 scalar field $p = \texttt{0x73eda753...00000001} \approx 2^{254.86}$, width $t = 3$, $\alpha = 5$, $R_F = 8$ ($4+4$), $R_P = 56$, deployed in HorizenLabs~\cite{HorizenLabsPoseidon2} (\texttt{POSEIDON2\_BLS\_3\_PARAMS}: $M_E = \circmat(2, 1, 1)$, $M_I = \mathbf{1}_3\mathbf{1}_3^\top + \diag(1, 1, 2)$) for Davies--Meyer ($C_{\FF}$) and Jive compression.
   \item \textbf{Poseidon2-64:} 64-bit Goldilocks prime $p = 2^{64} - 2^{32} + 1$, width $t = 8$, $\alpha = 7$, $R_F = 8$ ($4+4$), $R_P = 22$, deployed in HorizenLabs~\cite{HorizenLabsPoseidon2} (\texttt{HLMDSMat4}, feed-forward compression $C_{\FF}$) and Plonky3~\cite{Plonky3Repo} (\texttt{MDSMat4}, non-feed-forward \texttt{TruncatedPermutation} $C_{\noFF}$ and sponges).
   \item \textbf{Poseidon2-31:} 31-bit primes KoalaBear ($p = 2^{31} - 2^{24} + 1, \alpha = 3, R_F = 8, R_P = 20$) and Mersenne31 ($p = 2^{31} - 1, \alpha = 5, R_F = 8, R_P = 14$) at width $t = 16$ (and Plonky3 width $t = 24$ KoalaBear, $R_P = 23$), where a 248-bit digest spans \emph{eight} field elements---precisely two consecutive 4-blocks $(y^{(0)}, y^{(1)})$.
 \end{itemize}
@@ -113,7 +116,7 @@ Yet a fundamental asymmetry remained across the entire literature: all existing 
 \subsection{Summary of Contributions}
 \label{sec:contributions}
 
-We unify single-block binomial erasure ($t \in \{2, 8\}$) and block-difference erasure (all $t = 4k \ge 8$) into \emph{Two-Sided Full-Round Erasure} on Poseidon2, making six concrete contributions:
+We unify single-block binomial erasure ($t \in \{2, 8\}$), block-difference erasure (all $t = 4k \ge 8$), and $\lambda = 1$ eigenvector compression skipping ($t = 3$) into a single architectural analysis of Poseidon2's external matrix $M_E$, covering \textbf{all three EF Poseidon2 field families (256, 64, and 31 bits)}, \textbf{all widths $t \in \{2, 3, 8, 12, 16, 20, 24\}$}, and \textbf{all three properties of the Ethereum Foundation Poseidon Attack Reward Program~\cite{PoseidonSurvey2025,EFBounty2026}} through eight concrete contributions:
 
 \begin{enumerate}[leftmargin=1.45em,nosep]
   \item \textbf{Zero-DoF Exact Final-Round Erasure for All Widths (\cref{thm:back-erasure-1a,thm:back-erasure-1b}, \cref{sec:back-erasure}).}
@@ -132,8 +135,14 @@ We unify single-block binomial erasure ($t \in \{2, 8\}$) and block-difference e
   \item \textbf{Unified SOTA Comparison: 2025 Survey $\to$ 2026/306 $\to$ 2026/1905 $\to$ Ours (\cref{tab:headline}, \cref{sec:complexity}).}
   After reproducing all six columns of~\cite[Table~2]{cryptoeprint:2026/1905} and all five rows of~\cite[Table~3]{cryptoeprint:2026/1905}, we present exact calibrated bounds across both Poseidon2-64 and Poseidon2-31, including official-RC ($s = 3$), 2-permutation sponge, and generic-RC ($s = 4$) comparisons against~\cite[Lemmas~5.4 and~5.5]{cryptoeprint:2026/306}.
 
-  \item \textbf{Pure-Specification Verification Suite and 25 Concrete Witness Entries (\cref{sec:experiments}).}
-  We verify all five official KAT vectors bit-for-bit, confirm exact empirical bivariate resultant degrees on unmodified Plonky3 $t \in \{8, 16, 24\}$, and deliver \textbf{25 concrete witness entries (39 distinct witness inputs)} verified bit-for-bit by a zero-dependency pure-Python verifier, including full $R_F = 8, R_P = 2$ (10 rounds) on Plonky3 KoalaBear-16 ($\deg(\Res) = 472{,}176$, $28.76\,\mathrm{s}$) and KoalaBear-24 ($5.78\,\mathrm{s}$), $R_F = 6, R_P = 0$ on Mersenne31-16 ($4.24\,\mathrm{s}$), a 6-round ($R_F = 2, R_P = 4$) full 256-bit Goldilocks collision ($0.53\,\mathrm{s}$), 7-/8-round ($R_F = 2, R_P \in \{5, 6\}$) 128-bit projected collisions via a $C_{\FF}$-compatible 2D nullspace, and a flagship 6-full-round ($R_F = 6, R_P = 0$) arbitrary-target Goldilocks solve ($\deg(\Res) = 5{,}764{,}801$, $29.3\,\mathrm{min}$) on pure HorizenLabs.
+  \item \textbf{PQ-PoK / Fiat--Shamir Correlation Intractability and SumCheck Resolution (\cref{sec:pqpok-ci}).}
+  Under exact upstream Plonky3 \texttt{DuplexChallenger} semantics (LIFO squeezing and \texttt{num\_absorbed} length tag), we combine new arbitrary-fixed-capacity strict-sponge forward skips ($r_F = 1$ on $t = 16$; $r_F = 2$ and $r_F = 3$ on $t = 24$, with exact $r_F = 3$ setup degrees $[3,3,3,3,9,9,9,9]$, B{\'e}zout $3^{12} = 531{,}441 \approx 2^{19.02}$, FGLM $2^{53.45}$ at $\omega = 2.81$, full $8/8$ Jacobian rank over KoalaBear, and a verified full-rank $\F_{11}$ root) with Theorem~\ref{thm:back-erasure-1b} to attack the 124-bit challenge-equality relation $a_0 = a_1 \in \F_{p^4}$ (directly affecting independent-challenge RLC batching~\cite[\S3.1]{cryptoeprint:2026/409}, WHIR 2-point OOD sampling, and EF \texttt{bounty2026} Bivariate Zero-Test $s = 2, r = 4$~\cite{EFBounty2026}, while power-batching $\alpha_j = c^j$ is unaffected). We give an honest accounting of KoalaBear-24 strict-sponge $r_F = 3$ ($20/31$ rounds at $\omega = 2.81$ vs.\ $25/31$ in compression mode; $24/31$ at $\omega = 2.37134$; $31/31$ at the idealized $D_I^2$ threshold $123.627 < 123.955$ bits with $+2$ bits for $n = 4$ FGLM), resolve Kalsta's (2026) open problem~\cite{Kalsta2026} on Structured-CICO Fiat--Shamir SumCheck via an $O(1)$ degree-3 $E_0$-skip on KoalaBear-24 for arbitrary $S_{\text{false}}$ and arbitrary fixed capacity, and establish the exact Goldilocks-8 \texttt{DuplexChallenger<8,4>} strict-sponge boundary ($r_F = 0$, giving $25/30$ rounds at $\omega = 2.0$ via Theorem~\ref{thm:back-erasure-1a} alone).
+
+  \item \textbf{Poseidon2-256 ($t = 3$, BLS12-381) Eigenvector Compression Skipping, $M_C = M_E$ Separation, and Genus-6 Tightness (\cref{sec:poseidon256}).}
+  Exploiting the $\lambda = 1$ eigenvector $(0, 1, -1)$ of $M_E = \circmat(2, 1, 1)$ on official HorizenLabs \texttt{POSEIDON2\_BLS\_3\_PARAMS}, we skip both $E_0$ and $E_1$ with persistent leading-term cancellation in Davies--Meyer $C_{\FF}$ ($M_C = I$) and Jive compression: $\deg_U = 24\cdot 5^{R_P+4}$ at $R_F = 8$ ($5.21\times$ vs.\ baseline $5^{R_P+7}$, $5.167\times$ vs.\ lane-0 $\CICO$-1 $124\cdot 5^{R_P+4}$), $4\cdot 5^{R_P+3}$ at $R_F = 6$ ($6.25\times$), and $5^{R_P}$ at $R_F = 4$ ($125\times$, auto-skipping $I_0, I_1$), advancing $< 2^{128}$ breaks to $R_P = 41$ across all four published cost models (with $63.2\%$ fixed-target success and $1.582\times$ / $+0.66$-bit guaranteed collisions at $2^{127.77} < 2^{128}$). We show that while~\cite[\S3.1]{cryptoeprint:2023/323}'s $M_C$-invariance holds in the ideal-permutation model, for concrete Poseidon2 $M_C = M_E$ cancels the initial $M_E$ layer ($31.25\times$ / $R_P = 42$ at $R_F = 8$; $625\times$ / 5 skipped rounds at $R_F = 6$), and prove a Riemann--Hurwitz genus-6 Fermat obstruction ruling out 3-full-round rational pullback skips for $M_C = I$ and Poseidon1-256 ($t = 3$).
+
+  \item \textbf{Pure-Specification Verification Suite and 42 Concrete Witness Entries (\cref{sec:pqpok-ci,sec:poseidon256,sec:experiments}).}
+  We verify all six official KAT vectors bit-for-bit, confirm exact empirical degrees on unmodified specifications across all three field families, and deliver \textbf{42 concrete witness entries (61 distinct witness inputs)} verified bit-for-bit by zero-dependency pure-Python verifiers: 25 Poseidon2-64/31 collision/preimage witness entries (39 inputs), \textbf{9 full 124-bit Plonky3 \texttt{DuplexChallenger} $a_0 = a_1$ witnesses} (3 KoalaBear-24 strict-sponge and 6 KoalaBear-16/M31-16 compression-mode at reduced-round $R_F = 4, R_P \in \{0, 1, 2\}$, replayed by \texttt{verify\_pqpok\_ci.py}), and \textbf{8 concrete 255-bit HorizenLabs BLS12-381 witnesses} (13 inputs, including all 3 distinct inputs of a full $R_F = 8, R_P = 0$ 3-way multicollision, replayed by \texttt{verify\_poseidon2\_bls3.py}).
 
   \item \textbf{Complete $M_4 \otimes P_k$ Countermeasure Theorem (\cref{sec:countermeasure}).}
   We prove the exact minimum row-space Hamming weight of contiguous truncation under $M_E^{\mathrm{swap}} = M_4 \otimes P_k$ across all $t \in \{8, 12, 16, 20, 24\}$: weight $3$ for $t \in \{8, 12, 16\}$ and weight $4$ for $t \in \{20, 24\}$, while proving that the general strided mask $\{r\cdot k + a, r\cdot k + b\}_{r=0}^3$ (e.g., $(0, 6, 12, 18, 1, 7, 13, 19)$ on $t = 24$) retains minimum weight $2$.
@@ -141,14 +150,14 @@ We unify single-block binomial erasure ($t \in \{2, 8\}$) and block-difference e
 
 \begin{table}[t]
 \centering
-\caption{Unified headline progression from the 2025 Survey~\cite{PoseidonSurvey2025} through \emph{Skipping Class}~\cite{cryptoeprint:2026/306} and Bak--Hostettler~\cite{cryptoeprint:2026/1905} to \textbf{Ours (v3)}, under exact ePrint~2026/1905 Eq.~(1) ($M(n) = n\lg n\lg\lg n$) and ePrint~2026/306 Lemmas~5.4 and~5.5 ($D_I^\omega$). Max broken $R_P$ is shown as ``$\omega=2.81\;/\;\omega=2.0$'' (with $-1$ meaning $R_P = 0$ is not broken).}
+\caption{Unified headline progression from the 2025 Survey~\cite{PoseidonSurvey2025} through \emph{Skipping Class}~\cite{cryptoeprint:2026/306} and Bak--Hostettler~\cite{cryptoeprint:2026/1905} to \textbf{Ours (v4)}, under exact ePrint~2026/1905 Eq.~(1) ($M(n) = n\lg n\lg\lg n$) and ePrint~2026/306 Lemmas~5.4 and~5.5 ($D_I^\omega$). Max broken $R_P$ is shown as ``$\omega=2.81\;/\;\omega=2.0$'' (with $-1$ meaning $R_P = 0$ is not broken).}
 \label{tab:headline}
 \footnotesize
 \setlength{\tabcolsep}{2.4pt}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}llcccccc@{}}
 \toprule
-Instance ($R_F$) & Property \& Mode & Survey~\cite{PoseidonSurvey2025} & 2026/306~\cite{cryptoeprint:2026/306}$^\star$ & 2026/1905~\cite{cryptoeprint:2026/1905} & \textbf{Ours (v3)} & Best Cost & Gain \\
+Instance ($R_F$) & Property \& Mode & Survey~\cite{PoseidonSurvey2025} & 2026/306~\cite{cryptoeprint:2026/306}$^\star$ & 2026/1905~\cite{cryptoeprint:2026/1905} & \textbf{Ours (v4)} & Best Cost & Gain \\
 \midrule
 \multicolumn{8}{@{}l}{\textit{Official EF Target 1: Poseidon2-64 ($t = 8, \alpha = 7$, Goldilocks, HorizenLabs \& Plonky3)}} \\
 GL-8 ($R_F = 8$) & 256b Coll.\ ($<2^{128}$), FF / TP / 2-blk & $-1 / -1$ & N/A ($t=8$) & $-1 / 0$ & $\mathbf{1 / 2}$ & $2^{125.9} / 2^{127.5}$ & $\mathbf{+2 / +2}$ rds \\
@@ -165,12 +174,23 @@ KB-24 ($R_F = 8$) & 248b Coll.\ ($<2^{124}$), $C_{\noFF}$ ($r_F{=}4, r_P{=}2$) &
 KB-16 ($R_F = 8$) & 248b $C_{\noFF}$ $0$-pre ($\mathrm{in}=0$) & $\le 6 / 14$ & $3 / 22$ & $9 / 10$ & $\mathbf{10 / 26}$ & $2^{245.30} / 2^{247.25}$ & $\mathbf{+1}$ Vil / $\mathbf{+4}$ GB \\
 KB-16 ($R_F = 8$) & 248b true $\CICO$-8 ($\mathrm{in}=8, r_F=0$) & $\le 6 / 14$ & $-1 / 14$ & $6 / 7$ & $\mathbf{7 / 18}$ & $2^{246.03} / 2^{247.25}$ & $\mathbf{+1}$ Vil / $\mathbf{+4}$ GB \\
 M31-16 ($R_F = 8$) & 248b $C_{\noFF}$ $0$-pre ($\mathrm{in}=0$) & $\le 0 / 0$ & $-1 / 2$ & $3 / 4$ & $\mathbf{4 / 6}$ & $2^{244.34} / 2^{244.74}$ & $\mathbf{+1}$ Vil / $\mathbf{+4}$ GB \\
+\midrule
+\multicolumn{8}{@{}l}{\textit{EF Property \#3: PQ-PoK / Fiat--Shamir Correlation Intractability (Plonky3 \texttt{DuplexChallenger}, \cref{sec:pqpok-ci})}} \\
+KB-16 ($R_F = 8$) & 124b CI $a_0{=}a_1$, strict sponge ($r_F{=}1$) & --- & --- & --- & $\mathbf{9 / 15}$ & $2^{123.03} / 2^{123.63}$ & $17/28 \;/\; 23/28$ rds \\
+KB-24 ($R_F = 8$) & 124b CI $a_0{=}a_1$, strict sponge ($r_F{=}3$)$^\ddagger$ & --- & --- & --- & $\mathbf{12 / 23}^\ddagger$ & $2^{122.30} / 2^{123.63}$ & $20/31 \;/\; 31/31^\ddagger$ rds \\
+KB-24 ($R_F = 8$) & 124b CI $a_0{=}a_1$, comp.\ ($r_F{=}4, r_P{=}2$) & --- & --- & --- & $\mathbf{17 / 23}$ & $2^{120.25} / 2^{104.61}$ & $25/31 \;/\; 31/31$ rds \\
+GL-8 ($R_F = 8$) & 256b SumCheck $r{=}0$, strict sponge ($r_F{=}0$) & --- & --- & --- & $\mathbf{13 / 17}$ & $2^{255.10} / 2^{252.66}$ & $21/30 \;/\; 25/30$ rds \\
+\midrule
+\multicolumn{8}{@{}l}{\textit{Official EF Target 3: Poseidon2-256 ($t = 3, \alpha = 5$, HorizenLabs BLS12-381, $< 2^{128}$, ePrint~2026/150 / $D < 2^{128}$, \cref{sec:poseidon256})}} \\
+BLS-3 ($R_F = 8$) & 255b Pre.\ / Coll., $C_{\FF}$ ($M_C{=}I$) \& Jive & $40 / 48$ & N/A ($t=3$) & N/A ($k=1$) & $\mathbf{41 / 49}$ & $2^{127.11} / 2^{127.77}$ & $\mathbf{+1}$ rd ($5.21\times$) \\
+BLS-3 ($R_F = 8$) & 255b Pre.\ / Coll., $C'_{M_E}$ ($M_C{=}M_E$) & $40 / 48$ & N/A ($t=3$) & N/A ($k=1$) & $\mathbf{42 / 50}$ & $2^{126.84} / 2^{127.50}$ & $\mathbf{+2}$ rds ($31.25\times$) \\
 \bottomrule
 \end{tabular}%
 }
 \par\smallskip\raggedright\scriptsize
 $^\star$For $t=16, R_F=6$ ($\mathrm{IN}=0, \nu=16$), official Plonky3 RCs admit $0/6$ solutions to the full 4-lane ($s=4$) $r_F=3$ skip of~\cite{cryptoeprint:2026/306}, whereas relaxing $E_2$ to $s=3$ lanes yields $\Theta(p)$ official-RC solutions for $((3,5),[\alpha]^3+[(\alpha-1)\alpha^2])$ (Proposition~\ref{prop:rf3-zero}), giving~\cite[Lemma~5.5]{cryptoeprint:2026/306} $1/6$ (KB-16) and $-1/0$ (M31-16) on unconstrained $C_{\noFF}$ (and $-1/3$, $-1/-1$ in 2-permutation sponge mode with $c=d=8$ via Lemma~5.4); parenthesized values $(3/9)$ and $(-1/3)$ show generic-RC $s=4$ ($r_F=3, r_P=2$).
 $^\dagger$For KB-16 ($R_F = 6$), $2^{93}\cdot\mathrm{Vil}$ ($R_P = 3$) applies to both $C_{\noFF}$ and $C_{\FF}$, whereas $2^{62}\cdot 4\mathrm{vGB}$ ($R_P = 7$ at $\omega = 2.0$) applies to $C_{\noFF}$ only (see \cref{tab:sota-31}).
+$^\ddagger$Strict-sponge KB-24 ($r_F = 3$, one-time setup $D_{\mathrm{setup}} \le 3^{12}$, FGLM $2^{53.45}$ at $\omega = 2.81$) reaches $R_P = 23/23$ ($31/31$ rds) only under the idealized $D_I^2$ ($\omega = 2.0, C = 1$) threshold ($123.627 < 123.955$ bits, $0.328$-bit margin; adding the $n = 4$ FGLM prefactor yields $125.63 > 123.96$ bits); at $\omega = 2.37134$~\cite{Alman2025} it reaches $24/31$ rds, and at $\omega = 2.81$ it reaches $20/31$ rds (strictly separated from $25/31$ rds in compression mode; see \cref{sec:pqpok-ci}).
 \end{table}
 
 \subsection{Related Work and Honest Scope Boundaries}
@@ -181,7 +201,7 @@ We position our work rigorously against the 2025--2026 Poseidon/Poseidon2 litera
   \item \emph{Forward invariant-subspace skips (\cite{cryptoeprint:2026/306}):} Merz and Rodr{\'i}guez Garc{\'i}a construct forward $(X, -X)$ skips for $t \in \{12, 16, 20, 24\}$ and propose $M_4 \otimes P_k$ as a countermeasure. Our work extends zero-DoF erasure to the \emph{final} full round across all $t = 4k \ge 8$ (plus $t = 2$), composes multiplicatively with forward skips, characterizes the $0/6$ official-RC obstruction for the full 4-lane ($s = 4$) $r_F = 3$ skip on $t = 16$ ($\mathrm{IN} = 0, \nu = 16$) versus $\Theta(p)$ solutions for $s = 3$, and proves exact contiguous-vs-strided minimum weights for $M_4 \otimes P_k$.
   \item \emph{Bidirectional collapsing on Poseidon1 (\cite{cryptoeprint:2026/1692}):} Bhati, Tariq, and Ashur absorb final-round S-boxes on dense-MDS Poseidon1 by spending residual degrees of freedom $D_{\mathrm{rem}} = \lfloor (t-k)/(k+1) \rfloor$. By contrast, Theorems~\ref{thm:back-erasure-1a}--\ref{thm:back-erasure-1b} exploit the non-MDS Kronecker structure $P_k \otimes M_4$ of Poseidon2 to erase $E_{R_F - 1}$ with \emph{zero} degrees of freedom spent, even when $D_{\mathrm{rem}} = 0$ (e.g., $t = 8, k = 4$ or $t = 16, k = 8$).
   \item \emph{Bivariate Villard, Dixon resultants, and {\normalfont\textsc{CheapLunch}} (\cite{cryptoeprint:2025/2040,cryptoeprint:2026/150,cryptoeprint:2026/1281,cryptoeprint:2026/1905,cryptoeprint:2026/3174}):} Our erasure is orthogonal and multiplicative with every algebraic solver, reducing Villard's $D_I$ by $\alpha^2$ (and $\delta$ by $\alpha$), Dixon resultants~\cite{cryptoeprint:2026/3174} by the same asymptotic factor plus their $\sim 4\times$ constant-factor speedup, and \textsc{CheapLunch}~\cite{cryptoeprint:2025/2040} ideal degrees by $\alpha^4$.
-  \item \emph{Other directions and Fiat--Shamir:} Graeffe root-finding~\cite{cryptoeprint:2025/937,cryptoeprint:2025/950,cryptoeprint:2025/1916}, degree annihilation~\cite{cryptoeprint:2026/1254}, nonlinear subspace trails~\cite{cryptoeprint:2026/1792}, and Slipway~\cite{cryptoeprint:2026/1579} target complementary regimes. Regarding Fiat--Shamir / correlation intractability~\cite{cryptoeprint:2026/409}, while $y^{(0)} = y^{(1)}$ defines an erased $p^{-4}$-density challenge-block equality relation for Plonky3's \texttt{DuplexChallenger}, colliding two consecutive 4-word squeezes does not break FRI soundness across $\sim 100$ queries; our claims remain strictly anchored on 256-bit/248-bit collision, preimage, and $\CICO$-$k$ resistance.
+  \item \emph{Other directions and Fiat--Shamir correlation intractability (\cite{cryptoeprint:2026/409,Kalsta2026,EFBounty2026}):} Graeffe root-finding~\cite{cryptoeprint:2025/937,cryptoeprint:2025/950,cryptoeprint:2025/1916}, degree annihilation~\cite{cryptoeprint:2026/1254}, nonlinear subspace trails~\cite{cryptoeprint:2026/1792}, and Slipway~\cite{cryptoeprint:2026/1579} target complementary regimes. For Fiat--Shamir / PQ-PoK correlation intractability (EF Property~\#3), Hovhannisyan et al.~\cite{cryptoeprint:2026/409} reported negative Gr{\"o}bner-basis results on Poseidon-instantiated RLC batching, and Kalsta~\cite{Kalsta2026} reduced Fiat--Shamir SumCheck to Structured-CICO with a 1--2 round penalty, leaving round-skipping open. In \cref{sec:pqpok-ci}, we extend Theorems~\ref{thm:back-erasure-1a}--\ref{thm:back-erasure-1b} and new strict-sponge arbitrary-capacity skips directly to Plonky3's \texttt{DuplexChallenger}, breaking the 124-bit challenge-equality relation $a_0 = a_1 \in \F_{p^4}$ (affecting independent-challenge RLC batching~\cite[\S3.1]{cryptoeprint:2026/409}, WHIR 2-point OOD sampling, and EF \texttt{bounty2026} Bivariate Zero-Test $s = 2, r = 4$~\cite{EFBounty2026}) and resolving Kalsta's open problem on KoalaBear-24 SumCheck, while explicitly respecting the boundary that single-challenge power-batching ($\alpha_j = c^j$) and multi-query FRI soundness across $\sim 100$ queries remain unaffected.
 \end{itemize}
 
 % ============================================================================
@@ -470,10 +490,10 @@ On Plonky3 KoalaBear $t = 24$ ($k = 6, \alpha = 3, R_F = 8, R_P = 23$) with vari
   Crucially, because $r_F = R_f = 4$ keeps block $0$ and the full state sum constant entering $I_0$, exact symbolic tracing confirms that \textbf{both $I_0$ and $I_1$ auto-skip ($r_P = 2$, not $r_P = 1$)}, leaving only $r_{\mathrm{rem}} = 3$ active full rounds and $R_P - 2$ active partial rounds!
 \end{itemize}
 
-\subsection{Honest Target Boundaries: \texorpdfstring{$\CICO$-2}{CICO-2}, \texorpdfstring{$\Tr_2$}{Tr\_2}, and Poseidon-256 (\texorpdfstring{$t = 3$}{t = 3})}
+\subsection{Honest Target Boundaries: \texorpdfstring{$\CICO$-2}{CICO-2}, \texorpdfstring{$\Tr_2$}{Tr\_2}, and Poseidon1-256 (\texorpdfstring{$t = 3$}{t = 3})}
 \label{sec:boundaries}
 
-For complete transparency, Theorems~\ref{thm:back-erasure-1a} and~\ref{thm:back-erasure-1b} do \emph{not} apply to three out-of-scope regimes: (1)~Bounty~2025 $\CICO$-2 on $t = 16$ ($y_{14} = y_{15} = 0$), where both zeros lie inside a single 4-block $y^{(3)}$; (2)~128-bit $\Tr_2$ preimages on $t = 8$ ($y_0 = h_0, y_1 = h_1$), since $M_4[0{:}2, :]$ generates a $[4, 2, 3]$ MDS code whose nonzero linear combinations mix $\ge 6$ seventh powers; and (3)~Poseidon-256 ($t = 3$ BLS12-381, Poseidon1 dense $3\times 3$ Cauchy MDS), where $y_2 = 0$ is an irreducible genus-6 Fermat curve.
+For complete transparency, Theorems~\ref{thm:back-erasure-1a} and~\ref{thm:back-erasure-1b} do \emph{not} apply to three out-of-scope regimes: (1)~Bounty~2025 $\CICO$-2 on $t = 16$ ($y_{14} = y_{15} = 0$), where both zeros lie inside a single 4-block $y^{(3)}$; (2)~128-bit $\Tr_2$ preimages on $t = 8$ ($y_0 = h_0, y_1 = h_1$), since $M_4[0{:}2, :]$ generates a $[4, 2, 3]$ MDS code whose nonzero linear combinations mix $\ge 6$ seventh powers; and (3)~dense-MDS Poseidon1-256 ($t = 3$ BLS12-381, $3\times 3$ Cauchy MDS), where $y_2 = 0$ is an irreducible genus-6 Fermat curve. (By contrast, \emph{Poseidon2}-256 at $t = 3$ uses $M_E = \circmat(2, 1, 1)$, whose $\lambda = 1$ eigenvector $(0, 1, -1)$ unlocks a distinct forward compression-mode skip analyzed in \cref{sec:poseidon256}.)
 
 % ============================================================================
 \section{Explicit Weighted Gr{\"o}bner-Basis (\texorpdfstring{\textnormal{\textsc{CheapLunch}}}{CheapLunch}) Analysis}
@@ -655,16 +675,296 @@ $^\ddagger$Includes $E_3$ setup $D_{\mathrm{setup}} \le 3^{12}$: $2^{84.44}$ / $
 \end{table}
 
 % ============================================================================
+\section{PQ-PoK and Fiat--Shamir Correlation Intractability on Plonky3 \texttt{DuplexChallenger}}
+\label{sec:pqpok-ci}
+% ============================================================================
+
+The Ethereum Foundation's Poseidon Attack Reward Program~2026~\cite{EFBounty2026} explicitly lists \emph{correlation intractability (CI) for relations arising from post-quantum proofs of knowledge (PQ-PoK)} as Property~\#3. We now show how Theorem~\ref{thm:back-erasure-1b} (and Theorem~\ref{thm:back-erasure-1a}), combined with new arbitrary-fixed-capacity strict-sponge skips, directly attacks Fiat--Shamir challenges generated by unmodified upstream Plonky3 \texttt{DuplexChallenger}~\cite{Plonky3Repo} and resolves Kalsta's~\cite{Kalsta2026} open problem on Structured-CICO SumCheck.
+
+\subsection{Exact Upstream \texttt{DuplexChallenger} Semantics and Honest Protocol Scope}
+\label{sec:duplex-semantics}
+
+In upstream \texttt{Plonky3/Plonky3} ({\small\texttt{challenger/\allowbreak src/\allowbreak duplex\_\allowbreak challenger.rs}}), {\small\texttt{Duplex\allowbreak Challenger<\allowbreak WIDTH,\allowbreak RATE>}} maintains {\small\texttt{sponge\_\allowbreak state[0..WIDTH]}} with rate lanes \texttt{0..RATE} and capacity lanes \texttt{RATE..WIDTH} (standard instantiations: $(24, 16)$ for KoalaBear-24, $(16, 8)$ for KoalaBear-16 and Mersenne31-16, and $(8, 4)$ for Goldilocks-8). Two exact implementation details govern algebraic attacks:
+\begin{enumerate}[nosep,leftmargin=1.45em]
+  \item \textbf{\textnormal{\texttt{num\_absorbed}} length tag on absorb:} When \texttt{RATE} base-field elements $r_{\mathrm{in}}$ are observed into {\small\texttt{input\_\allowbreak buffer}}, \texttt{duplexing()} overwrites {\small\texttt{sponge\_\allowbreak state[0..RATE]}} $= r_{\mathrm{in}}$ and, whenever $\texttt{num\_absorbed} > 0$, executes
+  \[
+    \texttt{sponge\_state[RATE]} \leftarrow \texttt{sponge\_state[RATE]} + \texttt{num\_absorbed} \pmod p
+  \]
+  \emph{before} invoking $y = P(\texttt{sponge\_state})$. Thus a prior capacity $c_{\mathrm{prior}} \in \F_p^{\mathrm{WIDTH}-\mathrm{RATE}}$ produces the effective pre-permutation capacity $c_{\mathrm{eff}} = (c_{\mathrm{prior}}[0] + \mathrm{RATE}, c_{\mathrm{prior}}[1], \dots)$ ($+16$ on $(24, 16)$; $+8$ on $(16, 8)$; $+4$ on $(8, 4)$).
+  \item \textbf{LIFO squeezing via \textnormal{\texttt{output\_buffer.pop()}}:} After permutation, \texttt{duplexing()} copies $y[0{:}\mathrm{RATE}]$ into {\small\texttt{output\_\allowbreak buffer}}, and each \texttt{sample()} pops from the \emph{back}. Over 31-bit fields, two consecutive 124-bit quartic extension challenges $a_0, a_1 \in \F_{p^4}$ ({\small\texttt{sample\_\allowbreak algebra\_\allowbreak element::<EF4>()}}) therefore satisfy:
+  \begin{align*}
+    \text{\small\texttt{DuplexChallenger<24, 16>}}:&\quad
+      a_0 = \mathrm{rev}(y[12{:}16]),\quad a_1 = \mathrm{rev}(y[8{:}12]),\\
+    &\quad a_0 = a_1 \iff y^{(2)} = y^{(3)} \iff u^{(2)} = u^{(3)},\\
+    \text{\small\texttt{DuplexChallenger<16, 8>}}:&\quad
+      a_0 = \mathrm{rev}(y[4{:}8]),\qquad a_1 = \mathrm{rev}(y[0{:}4]),\\
+    &\quad a_0 = a_1 \iff y^{(0)} = y^{(1)} \iff u^{(0)} = u^{(1)}.
+  \end{align*}
+\end{enumerate}
+By Theorem~\ref{thm:back-erasure-1b}, the 124-bit relation $R_{\mathrm{eq}}(r_{\mathrm{in}}, (a_0, a_1)) \iff a_0 = a_1 \in \F_{p^4}$ (generic random-oracle cost $p^4$, i.e., $2^{123.955}$ on KoalaBear and $2^{124.000}$ on M31) erases $E_{R_F - 1}$ with zero degrees of freedom and imposes only \emph{four} base-field equations.
+
+\paragraph{Affected Protocols vs.\ Honest Unaffected Boundary.}
+Breaking $R_{\mathrm{eq}}$ ($a_0 = a_1$) directly compromises three concrete PQ-PoK soundness settings:
+\begin{itemize}[nosep,leftmargin=1.45em]
+  \item \emph{Independent-challenge RLC batching~\cite[\S3.1]{cryptoeprint:2026/409}:} When a verifier batches two polynomials $f_0 = g_0 + \Delta, f_1 = g_1 - \Delta$ (or two SumCheck claims $S_0 + \delta, S_1 - \delta$) using independently squeezed challenges $(\alpha_0, \alpha_1) = (a_0, a_1)$, any input with $a_0 = a_1$ cancels the invalid error $\Delta$ identically in $Q = \alpha_0 f_0 + \alpha_1 f_1 = \alpha_0(g_0 + g_1)$.
+  \item \emph{WHIR / DEEP-FRI multi-point OOD sampling:} Consecutive \texttt{sample\_algebra\_element()} calls (\texttt{num\_ood\_samples >= 2}) collide ($z_1 = z_2$), collapsing two out-of-domain checks into one.
+  \item \emph{EF \texttt{bounty2026} Bivariate Zero-Test ($s = 2, r = 4$)~\cite{EFBounty2026}:} Any bivariate polynomial $P(Z_0, Z_1) = (Z_0 - Z_1)\cdot Q(Z_0, Z_1) \in \F_{p^4}[Z_0, Z_1]$ vanishes at $(a_0, a_1)$ whenever $a_0 = a_1$.
+\end{itemize}
+\emph{Honest boundary:} Protocols that derive batching weights as powers of a \emph{single} challenge ($\alpha_j = c^j$) are completely unaffected by $a_0 = a_1$, as is multi-query FRI soundness across $\sim 100$ independent queries.
+
+\subsection{Strict-Sponge (Arbitrary Fixed Capacity) Forward Skips}
+\label{sec:strict-sponge-skips}
+
+Unlike compression mode (where all $t$ input lanes are free), a transcript-bound Fiat--Shamir sponge fixes the capacity blocks $c_{\mathrm{eff}} \in \F_p^8$ arbitrarily from prior rounds (after adding the \texttt{num\_absorbed} length tag). We establish three arbitrary-fixed-capacity forward skips:
+
+\begin{proposition}[Strict-Sponge Arbitrary-Capacity Forward Skips on Poseidon2-31]
+\label{prop:strict-sponge-skips}
+For \emph{any} arbitrary fixed 8-element effective capacity $c_{\mathrm{eff}} \in \F_p^8$:
+\begin{enumerate}[nosep,leftmargin=1.45em]
+  \item \textbf{$t = 16$ ($\mathrm{RATE} = 8, \mathrm{CAP} = 8$), $r_F = 1$ ($O(1)$ closed form):} Setting $x^{(0)} + x^{(1)} := -\tfrac{1}{3}\bigl(2(c^{(2)} + c^{(3)}) + M_4^{-1}(C^{(0),(0)} + C^{(0),(1)})\bigr)$ forces blocks $(0, 1)$ into $(Z, -Z)$ cancellation in $E_0$, leaving all 8 capacity lanes constant and the entire post-$E_0$ state strictly affine in 4 free variables $W = Z^{\circ\alpha}$ ($p^2$ bivariate Villard instances or 0-guess $4\mathrm{vGB}$).
+  \item \textbf{$t = 24$ ($\mathrm{RATE} = 16, \mathrm{CAP} = 8$), $r_F = 2$ ($O(1)$ closed form):} Pick any active rate pair $(a, b) \subset \{0, 1, 2, 3\}$ with inactive rate blocks $\{o_0, o_1\}$ (for \texttt{DuplexChallenger<24, 16>}, $(a, b) = (1, 3)$ keeps blocks $0$ and $2$ constant). Choosing the total block sum $s_{\mathrm{all}} \in \F_p^4$ freely fixes $S_0 = M_4 s_{\mathrm{all}}$, $x^{(a)} + x^{(b)} = -2 s_{\mathrm{all}} - M_4^{-1}(C^{(0),(a)} + C^{(0),(b)})$, and $K_o := x^{(o_0)} + x^{(o_1)} = 3 s_{\mathrm{all}} - c^{(4)} - c^{(5)} + M_4^{-1}(C^{(0),(a)} + C^{(0),(b)})$. Enforcing $E_1$ cancellation $S_1 = V_1 := -\tfrac{1}{2}(C^{(1),(a)} + C^{(1),(b)})$ decouples into four quadratics $y_{o_0}[i]^3 + (\Delta[i] - y_{o_0}[i])^3 = (M_4^{-1} V_1 - u_4 - u_5)_i$ on KoalaBear ($\alpha = 3$), yielding $\sim p^4/16 \approx 2^{120}$ closed-form families, each with 4 free linear variables $V$ after $E_1$.
+  \item \textbf{$t = 24$ ($\mathrm{RATE} = 16, \mathrm{CAP} = 8$), $r_F = 3$ (one-time 8-variable setup):} Imposing both $S_1 = V_1$ and $E_2$ cancellation $S_2 = V_2 := -\tfrac{1}{2}(C^{(2),(a)} + C^{(2),(b)})$ gives an 8-equation system in the 8 setup variables $(s_{\mathrm{all}}, y_{o_0}) \in \F_p^8$:
+  \begin{itemize}[nosep]
+    \item Four $E_1$-cancellation equations $u_{o_0} + u_{o_1} + u_4 + u_5 = M_4^{-1} V_1$. Although $y_{o_0}^3$ cancels in $y_{o_0}^3 + (\Delta - y_{o_0})^3$, because $\Delta(s_{\mathrm{all}}) = 5 M_4 s_{\mathrm{all}} + \text{const}$ is linear in $s_{\mathrm{all}}$ and $u_4, u_5$ are cubic in $s_{\mathrm{all}}$, these four equations have exact total degrees \textbf{$[3, 3, 3, 3]$} (not degree $2$).
+    \item Four $E_2$-cancellation equations $\sum_{j \in \{o_0, o_1, 4, 5\}} (M_4 u_j + V_1 + C^{(1),(j)})^{\circ 3} = M_4^{-1} V_2$ of exact total degrees \textbf{$[9, 9, 9, 9]$}.
+  \end{itemize}
+  Thus the setup system has exact degrees \textbf{$[3, 3, 3, 3, 9, 9, 9, 9]$}, exact B{\'e}zout bound $D_{\mathrm{setup}} = 3^4 \cdot 9^4 = 3^{12} = \mathbf{531{,}441} \approx \mathbf{2^{19.02}}$, and one-time FGLM cost $D_{\mathrm{setup}}^{2.81} \approx \mathbf{2^{53.45}}$ at $\omega = 2.81$ ($2^{38.04}$ at $\omega = 2.0$; even naive unweighted Macaulay $D_{\mathrm{Mac}} = 41 \implies \binom{49}{8} \approx 2^{28.75}$ gives F4 $\sim 2^{80.8} \ll 2^{124}$). Exact dual-number Jacobian evaluation confirms full \textbf{$8/8$ Jacobian rank} on unmodified official KoalaBear-24 constants, and over $\F_{11}$ ($\gcd(3, 10) = 1$, official \texttt{KB24} constants mod $11$, fixed capacity $[3, 0, 9, 1, 1, 4, 1, 7]$, pair $(1, 3)$) the exact root $z^* = [10, 7, 3, 6, 1, 7, 2, 5]$ achieves full $8/8$ Jacobian rank and renders all 24 post-$E_2$ lanes strictly affine in 4 free variables $V$ while blocks $\{0, 2, 4, 5\}$ remain constant. Because the setup is 0-dimensional, a fixed capacity admits an $\F_p$ root with probability $\sim 1 - e^{-1} \approx 63\%$ per rate pair ($\sim 1 - e^{-6} \approx 99.75\%$ across all $\binom{4}{2} = 6$ rate pairs), and a single setup root supplies both 0-guess $4\mathrm{vGB}$ and $p^2$ bivariate Villard instances.
+\end{enumerate}
+\end{proposition}
+
+\subsection{PQ-PoK CI Complexity Table and Honest KoalaBear-24 Framing}
+\label{sec:pqpok-complexity}
+
+\cref{tab:pqpok-ci} presents the exact maximum broken $R_P$ across all Plonky3 \texttt{DuplexChallenger} targets, strictly separating \emph{strict sponge} (arbitrary fixed capacity) from \emph{compression mode} (free capacity) and reporting $\omega \in \{2.81, 2.37134, 2.0\}$.
+
+\begin{table}[t]
+\centering
+\caption{PQ-PoK / Fiat--Shamir Correlation Intractability bounds on official unmodified Plonky3 Poseidon2 ($R_F = 8$): 124-bit $a_0 = a_1 \in \F_{p^4}$ ($< p_{\mathrm{KB}}^4 = 2^{123.955}$ / $< p_{\mathrm{M31}}^4 = 2^{124.000}$) and 256-bit Goldilocks-8 strict-sponge SumCheck $r = 0$ ($< 2^{256}$). Every entry shows max broken $R_P$ (out of full $R_P$) under exact ePrint~2026/1905 Eq.~(1) ($p^2\cdot\mathrm{Vil}$) and ePrint~2026/306 $4\mathrm{vGB}$ ($D_I^\omega$).}
+\label{tab:pqpok-ci}
+\footnotesize
+\setlength{\tabcolsep}{2.4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Instance \& Mode ($R_F = 8$, Full Rounds) & $(r_F, r_P)$ & Base $\mathrm{Vil}$ (2.81 / 2.0) & \textbf{Ours $\mathrm{Vil}$} (2.81 / 2.0) & \textbf{Ours $4\mathrm{vGB}$} (2.81) & \textbf{Ours $4\mathrm{vGB}$} ($2.371^\ast$) & \textbf{Ours $4\mathrm{vGB}$} (2.0) & Best Rounds (2.81 / 2.0) \\
+\midrule
+KB-16 Strict Sponge ($28$ rds, $R_P{=}20$) & $(1, 0)$ & $7 \;/\; 9$ & $\mathbf{9 \;/\; 10}$ & $\mathbf{3}$ & $\mathbf{8}$ & $\mathbf{15}$ & $\mathbf{17/28 \;/\; 23/28}$ \\
+KB-16 Compression ($28$ rds, $R_P{=}20$) & $(2, 0)$ & $9 \;/\; 10$ & $\mathbf{10 \;/\; 12}$ & $\mathbf{7}$ & $\mathbf{12}$ & $\mathbf{19}$ & $\mathbf{18/28 \;/\; 27/28}$ \\
+M31-16 Strict Sponge ($22$ rds, $R_P{=}14$) & $(1, 0)$ & $1 \;/\; 2$ & $\mathbf{3 \;/\; 4}$ & $-1$ & $-1$ & $\mathbf{2}$ & $\mathbf{11/22 \;/\; 12/22}$ \\
+M31-16 Compression ($22$ rds, $R_P{=}14$) & $(2, 0)$ & $3 \;/\; 4$ & $\mathbf{4 \;/\; 5}$ & $-1$ & $\mathbf{2}$ & $\mathbf{6}$ & $\mathbf{12/22 \;/\; 14/22}$ \\
+KB-24 Strict Sponge ($31$ rds, $R_P{=}23$) & $(2, 0)$ & $9 \;/\; 10$ & $\mathbf{10 \;/\; 12}$ & $\mathbf{7}$ & $\mathbf{12}$ & $\mathbf{19}$ & $\mathbf{18/31 \;/\; 27/31}$ \\
+KB-24 Strict Sponge ($31$ rds, $R_P{=}23$)$^\dagger$ & $(3, 0)$ & $10 \;/\; 12$ & $\mathbf{12 \;/\; 14}$ & $\mathbf{11}$ & $\mathbf{16}$ & $\mathbf{23}^\dagger$ & $\mathbf{20/31 \;/\; 31/31^\dagger}$ \\
+KB-24 Compression ($31$ rds, $R_P{=}23$) & $(4, 2)$ & $14 \;/\; 16$ & $\mathbf{16 \;/\; 17}$ & $\mathbf{17}$ & $\mathbf{22}$ & $\mathbf{23}$ & $\mathbf{25/31 \;/\; 31/31}$ \\
+\midrule
+GL-8 Strict Sponge SumCheck ($30$ rds, $R_P{=}22$) & $(0, 0)$ & $11 \;/\; 13$ & $\mathbf{13 \;/\; 15}$ & $\mathbf{4}$ & $\mathbf{10}$ & $\mathbf{17}$ & $\mathbf{21/30 \;/\; 25/30}$ \\
+\bottomrule
+\end{tabular}%
+}
+\par\smallskip\raggedright\scriptsize
+$^\ast$Best known theoretical matrix multiplication exponent $\omega \approx 2.37134$~\cite{Alman2025}.
+$^\dagger$See Remark~\ref{rem:kb24-honest}: $D_I^2 = 2^{123.627} < 2^{123.955}$ ($0.328$-bit margin at $\omega = 2.0, C = 1$); adding the $n = 4$ FGLM prefactor gives $2^{125.63} > 2^{123.96}$. At $\omega = 2.81$, strict sponge reaches $20/31$ rounds (Villard $R_P = 12/23$), strictly separated from compression mode's $25/31$ rounds ($4\mathrm{vGB}$ $R_P = 17/23$).
+\end{table}
+
+\begin{remark}[Honest Framing of KoalaBear-24 Strict-Sponge $r_F = 3$ Complexity]
+\label{rem:kb24-honest}
+On full-round Plonky3 KoalaBear-24 ($R_F = 8, R_P = 23$, 31 rounds), strict-sponge $r_F = 3$ + Theorem~\ref{thm:back-erasure-1b} leaves $r_{\mathrm{rem}} = 4$ active full rounds and ideal degree $D_I = 3^{4\cdot 4 + 23} = 3^{39} \approx 2^{61.8135}$. Under~\cite{cryptoeprint:2026/306}'s idealized cryptanalytic lower-bound formula $D_I^2$ ($\omega = 2.0, C = 1$), this evaluates to $\mathbf{123.627 < 123.955}$ bits---dipping $0.328$ bits ($1.255\times$) below $p_{\mathrm{KB}}^4$ at $31/31$ rounds. We explicitly frame this as \emph{reaching the idealized $D_I^2$ lower-bound threshold}, \textbf{not} as a practical full-round break, for four concrete reasons:
+(1)~the standard FGLM prefactor $n\cdot D_I^2$ for $n = 4$ variables adds $+2.0$ bits, giving $\mathbf{125.63 > 123.96}$ bits (and any $\log D_I$ or weighted-F4 initial basis cost pushes strictly above $p_{\mathrm{KB}}^4$, while weighted regularity of the 4-var KoalaBear-24 $r_F = 3$ erased system remains heuristic);
+(2)~under the best known theoretical exponent $\omega \approx 2.37134$~\cite{Alman2025}, $D_I^\omega = 2^{146.58}$ at $R_P = 23$, breaking up to $R_P = 16/23$ (\textbf{$24/31$ rounds});
+(3)~under practical Strassen $\omega = 2.81$, $D_I^\omega = 2^{173.70}$ at $R_P = 23$, breaking up to $R_P = 12/23$ via Villard / $11/23$ via $4\mathrm{vGB}$ (\textbf{$20/31$ rounds} in strict sponge mode), which must never be conflated with \textbf{$25/31$ rounds} ($R_P = 17/23$) in \emph{compression mode} ($r_F = 4, r_P = 2$);
+and (4)~$D_I^\omega$ counts field operations whereas $p_{\mathrm{KB}}^4$ counts permutation evaluations.
+\end{remark}
+
+\subsection{Resolution of Kalsta's (2026) Open Problem on Fiat--Shamir SumCheck}
+\label{sec:kalsta-sumcheck}
+
+Kalsta~\cite[Theorem~8]{Kalsta2026} reduced Fiat--Shamir SumCheck over Poseidon to \emph{Structured CICO} (absorbing a cheating round polynomial $P(Z)$ satisfying $P(0) = h_0$ and $P(0) + P(1) = S_{\text{false}} \neq S_{\text{true}}$ and targeting the Fiat--Shamir challenge $r = 0$, which passes the round-1 check and reduces to the true claim $P(0) = h(0)$ so the prover completes honestly; note~\cite[Remark~4]{Kalsta2026} handles verifiers that forbid $r = 0$, whereas Theorem~\ref{thm:back-erasure-1a} requires $r = 0$). Kalsta suffered a 1--2 round penalty and left round-skipping under the linear SumCheck input constraint as an open problem~\cite[p.~28]{Kalsta2026}.
+
+\begin{proposition}[SumCheck $E_0$-Skip on KoalaBear-24 and Goldilocks-8 Sponge Boundary]
+\label{prop:kalsta-sumcheck}
+Under upstream Plonky3 \textnormal{\texttt{DuplexChallenger}} semantics, SumCheck round-skipping splits by rate-to-capacity geometry:
+\begin{enumerate}[nosep,leftmargin=1.45em]
+  \item \textbf{KoalaBear-24 (\textnormal{\small\texttt{Duplex\allowbreak Challenger<24,16>}}, arbitrary $S_{\text{false}}$ and fixed capacity):} For a standard degree-3 SumCheck round polynomial $P(Z) = h_0 + c_1 Z + c_2 Z^2 + c_3 Z^3 \in \F_{p^4}[Z]$ absorbed in one 16-element rate block with arbitrary fixed 8-element prior capacity $c_{\mathrm{prior}}$ (effective capacity $c_{\mathrm{eff}} = (c^{(4)}, c^{(5)})$ including the $+16$ length tag), the verifier constraint $P(0) + P(1) = S_{\text{false}}$ fixes $K_{123} := c_1 + c_2 + c_3 = S_{\text{false}} - 2 h_0$, hence fixes the total block sum $s_{\mathrm{all}} = h_0 + K_{123} + c^{(4)} + c^{(5)}$ and $S_0 = M_4 s_{\mathrm{all}}$. Setting $c_1 + c_2 := -2 s_{\mathrm{all}} - M_4^{-1}(C^{(0),(1)} + C^{(0),(2)})$ uniquely determines $c_3 := K_{123} - (c_1 + c_2)$ and forces $(c_1, c_2)$ into $(Z, -Z)$ cancellation in $E_0$, skipping $E_0$ in $O(1)$ time with \textbf{4 free linear variables $W$} (verified bit-for-bit in \textnormal{\texttt{verify\_pqpok\_ci.py}}). Since Theorem~\ref{thm:back-erasure-1a} does not apply to $t = 24$ ($k = 6$), this yields $r_F = 1$ forward skip only ($r_{\mathrm{rem}} = 7$).
+  \item \textbf{Exact Goldilocks-8 (\textnormal{\small\texttt{Duplex\allowbreak Challenger<8,4>}}) strict-sponge boundary:} Upstream Plonky3 Goldilocks $t = 8$ uses \textnormal{\texttt{RATE = 4, CAP = 4}}, so a single $\F_{p^4}$ block fills the entire rate while $x_{\mathrm{bot}}$ is the fixed 4-element capacity. Imposing $E_0$ cancellation $3 M_4(x_{\mathrm{top}} + x_{\mathrm{bot}}) + C^{(0),(0)} + C^{(0),(1)} = 0$ uniquely determines all 4 coordinates of $x_{\mathrm{top}}$ (zero free variables $\implies r_F = 0$). Consequently, in genuine strict sponge mode on Goldilocks-8, Theorem~\ref{thm:back-erasure-1a} alone ($r_{\mathrm{rem}} = 7$) reaches $R_P = 13/22$ ($21/30$ rounds) at $\omega = 2.81$ and $R_P = 17/22$ (\textbf{$25/30$ rounds}) at $\omega = 2.0$ (\cref{tab:pqpok-ci}). (A higher $r_F = 1$ skip on $t = 8$ exists only in an unbound zero-capacity 2-block compression model $P(c_1 \parallel c_2)$ with a single prover-forced $S_{\text{false}}$, which is not a transcript-bound sponge.)
+\end{enumerate}
+\end{proposition}
+
+\subsection{Concrete Verified Full 124-Bit \texttt{DuplexChallenger} \texorpdfstring{$a_0 = a_1$}{a0 = a1} Witnesses}
+\label{sec:pqpok-witnesses}
+
+We archive \textbf{9 concrete, bit-for-bit verified full 124-bit $a_0 = a_1$ witnesses} (generic ROM cost $2^{124}$) in {\small\texttt{data/\allowbreak duplex\_\allowbreak challenger\_\allowbreak ci\_\allowbreak witnesses.json}}, independently replayed under exact upstream Plonky3 \texttt{DuplexChallenger} semantics by {\small\texttt{verify\_\allowbreak pqpok\_\allowbreak ci.py}} (\cref{tab:pqpok-witnesses}). \emph{Reduced-round benchmark note:} upstream {\small\texttt{p3\_\allowbreak poseidon2::\allowbreak Poseidon2::new}} asserts \texttt{rounds\_f >= 6}; all $R_F = 4$ entries below are reduced-round cryptanalytic benchmarks using standard slicing (\texttt{rc\_init[:2]}, \texttt{rc\_int[:RP]}, \texttt{rc\_final[-2:]}).
+\begin{itemize}[nosep,leftmargin=1.45em]
+  \item \textbf{3 KoalaBear-24 Strict-Sponge Witnesses ($R_F = 4, R_P \in \{0, 1, 2\}$):} Arbitrary verifier-fixed prior capacity $c_{\mathrm{prior}} = \mathrm{SHA256}(\text{\small\texttt{"EF-Poseidon-2026-\allowbreak PQ-PoK-WHIR-FRI"}}) \bmod p_{\mathrm{KB}}$, namely $[852630566,\allowbreak 64590324,\allowbreak 1773636199,\allowbreak 799599016,\allowbreak 692333006,\allowbreak 1698189833,\allowbreak 1657566901,\allowbreak 1145724178]$, with exact $+16$ length tag ($c_{\mathrm{eff}}[0] = 852630582$), active pair $(1, 3)$, and Theorem~\ref{thm:back-erasure-1b} target blocks $(2, 3)$ ($y[8{:}12] = y[12{:}16] \iff a_0 = a_1$). Block $2$ stays constant through $E_0, E_1, I_0$ ($R_P \in \{0, 1\}$: $O(1)$ inversion in $6\,\mathrm{ms}$) and shifts by a rank-1 scalar $L = l_1(V)$ through $I_1$ ($R_P = 2$: $1.470\,\mathrm{s}$ 18-thread C++17 Montgomery sweep finding $L = 167523221$).
+  \item \textbf{6 KoalaBear-16 \& Mersenne31-16 Compression-Mode Witnesses ($R_F = 4, R_P \in \{0, 1, 2\}$):} Explicitly \emph{Compression Mode} (free 16-element state $x[0{:}16]$; not arbitrary-fixed-capacity strict sponge, because $r_F = 2$ on $t = 16$ tunes blocks $0$ and $3$ alongside active pair $(1, 2)$). Under \texttt{DuplexChallenger<16, 8>}, initializing with $c_{\mathrm{prior,equiv}}[0] = (x[8] - 8) \bmod p$ and observing $x[0{:}8]$ yields exact LIFO $a_0 = a_1 = \mathrm{rev}(y[4{:}8]) = \mathrm{rev}(y[0{:}4])$.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{All 9 verified full 124-bit Plonky3 \texttt{DuplexChallenger} $a_0 = a_1 \in \F_{p^4}$ witnesses (generic ROM cost $2^{124}$, reduced-round $R_F = 4 < 6$), independently replayed bit-for-bit by \texttt{verify\_pqpok\_ci.py} with exact LIFO squeezing and \texttt{num\_absorbed} length tags.}
+\label{tab:pqpok-witnesses}
+\footnotesize
+\setlength{\tabcolsep}{3.0pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Plonky3 Target ($R_F = 4$) & Mode (Explicit) & Length Tag & Method / Time & Verified \texttt{DuplexChallenger} $a_0 = a_1 \in \F_{p^4}$ \\
+\midrule
+KB-24, $R_P = 0$ (4 rds) & \textbf{Strict Sponge} (SHA-256 cap) & $+16$ & $O(1)$ / $6\,\mathrm{ms}$ & \texttt{[791627695, 1039432843, 1484776303, 102035533]} \\
+KB-24, $R_P = 1$ (5 rds) & \textbf{Strict Sponge} (SHA-256 cap) & $+16$ & $O(1)$ / $6\,\mathrm{ms}$ & \texttt{[867587443, 652395924, 1285002546, 1707024413]} \\
+KB-24, $R_P = 2$ (6 rds) & \textbf{Strict Sponge} (SHA-256 cap) & $+16$ & C++17 / $1.47\,\mathrm{s}$ & \texttt{[347661957, 1301464346, 1177226335, 92728576]} \\
+\midrule
+KB-16, $R_P = 0$ (4 rds) & Compression ($c_{\mathrm{eq}}[0]{=}x[8]{-}8$) & $+8$ & $O(1)$ / $0.6\,\mathrm{ms}$ & \texttt{[594472641, 376064095, 385720367, 919470507]} \\
+KB-16, $R_P = 1$ (5 rds) & Compression ($c_{\mathrm{eq}}[0]{=}x[8]{-}8$) & $+8$ & $O(1)$ / $0.6\,\mathrm{ms}$ & \texttt{[1229076247, 123664420, 1725552787, 928188036]} \\
+KB-16, $R_P = 2$ (6 rds) & Compression ($c_{\mathrm{eq}}[0]{=}x[8]{-}8$) & $+8$ & C++17 (18t) & \texttt{[1556148518, 1691155084, 749649902, 1212566240]} \\
+M31-16, $R_P = 0$ (4 rds) & Compression ($c_{\mathrm{eq}}[0]{=}x[8]{-}8$) & $+8$ & $O(1)$ / $0.6\,\mathrm{ms}$ & \texttt{[359789947, 204866638, 1886918124, 1565522337]} \\
+M31-16, $R_P = 1$ (5 rds) & Compression ($c_{\mathrm{eq}}[0]{=}x[8]{-}8$) & $+8$ & $O(1)$ / $0.6\,\mathrm{ms}$ & \texttt{[2131794932, 851469151, 1050694060, 994566239]} \\
+M31-16, $R_P = 2$ (6 rds) & Compression ($c_{\mathrm{eq}}[0]{=}x[8]{-}8$) & $+8$ & C++17 (18t) & \texttt{[1302939928, 1562009762, 679590669, 958592866]} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\noindent\textbf{Explicit 6-Round ($R_F = 4, R_P = 2$) KoalaBear-24 Strict-Sponge Rate Input:} Observing\\
+{\scriptsize\ttfamily
+r\_in = [752007467, 1095898291, 699141346, 162077705, 22901035, 101479665, 112746139, 1109033481,\\
+\phantom{r\_in = [}467074818, 1022253490, 1884404773, 1498164758, 2056116000, 56546259, 1107339088, 1342263939]}\\
+into \texttt{DuplexChallenger<24, 16>} initialized with $c_{\mathrm{prior}}$ triggers $+16$ length-tagging and yields exact $a_0 = a_1 = [347661957, 1301464346, 1177226335, 92728576]$.
+
+% ============================================================================
+\section{Poseidon2-256 (\texorpdfstring{$t = 3$}{t = 3}, BLS12-381): Eigenvector Compression Skipping, \texorpdfstring{$M_C = M_E$}{M\_C = M\_E}, and Genus-6 Tightness}
+\label{sec:poseidon256}
+% ============================================================================
+
+To complete all three official Ethereum Foundation field families across every Poseidon2 width $t \in \{2, 3, 8, 12, 16, 20, 24\}$, we analyze official HorizenLabs \texttt{Poseidon2-256} ({\small\texttt{POSEIDON2\_\allowbreak BLS\_3\_\allowbreak PARAMS}}~\cite{HorizenLabsPoseidon2}): BLS12-381 scalar field
+\[
+  p = \texttt{\small 0x73eda753299d7d483339d80809a1d80553bda402fffe5bfeffffffff00000001} \approx 2^{254.86},
+\]
+width $t = 3$, $\alpha = 5$, $R_F = 8$, $R_P = 56$, external matrix $M_E = \circmat(2, 1, 1)$, and internal matrix $M_I = \mathbf{1}_3\mathbf{1}_3^\top + \diag(1, 1, 2)$. Unlike $t = 4k \ge 8$, width $t = 3$ was outside the scope of~\cite{cryptoeprint:2026/306}; yet $M_E = \circmat(2, 1, 1)$ still possesses a 2D $\lambda = 1$ eigenspace containing the weight-2 S-box-invariant eigenvector $v_{12} = (0, 1, -1)^\top$.
+
+\subsection{Eigenvector Compression-Mode Skipping and Leading-Term Cancellation}
+\label{sec:bls3-eigen}
+
+\begin{theorem}[Eigenvector 2-Full-Round Skip \& Leading-Term Cancellation on $t = 3$ Poseidon2-256]
+\label{thm:bls3-eigen}
+Let $P \colon \F_p^3 \to \F_p^3$ be official HorizenLabs \texttt{Poseidon2-256} ($M_E = \circmat(2, 1, 1)$, $M_I = [[2,1,1],[1,2,1],[1,1,3]]$, $\alpha = 5$, arbitrary round constants $c^{(r)}$). Consider standard Davies--Meyer compression $C_{\FF}(x) = P(x)_0 + x_0$ ($M_C = I$) or Jive compression $C_{\mathrm{Jive}}(x) = \sum_{i=0}^2 (P(x)_i + x_i)$~\cite[\S3.1]{cryptoeprint:2023/323}. Parametrizing $s^{(0)} + c^{(0)} = (b_0, X, -X)^\top$ with the uniquely fixed constant
+\[
+  b_0 := \Bigl(-\tfrac{1}{2}(c^{(1)}_1 + c^{(1)}_2)\Bigr)^{1/5} \in \F_p,
+  \qquad
+  A_1 := b_0^5 + c^{(1)}_1,
+  \qquad
+  d_0 := 2 b_0^5 + c^{(1)}_0,
+  \qquad
+  U := (X^5 + A_1)^5:
+\]
+\begin{enumerate}[nosep,leftmargin=1.45em]
+  \item \emph{Constant feed-forward input and $E_0, E_1$ skip:} Since $M_E^{-1} = \tfrac{1}{4}(4 I_3 - \mathbf{1}\mathbf{1}^\top)$ fixes $(0, X, -X)^\top$, both $x_0 = \tfrac{1}{4}(3(b_0 - c^{(0)}_0) + c^{(0)}_1 + c^{(0)}_2)$ and $\sum_i x_i = \tfrac{1}{4}(b_0 - \sum_i c^{(0)}_i)$ are independent of $X$, and $s^{(2)} = (2 d_0^5, d_0^5 + U, d_0^5 - U)^\top$ skips both $E_0$ and $E_1$ (neutralizing Poseidon2's upfront $M_E$).
+  \item \emph{Exact degree laws for both $C_{\FF}$ and $C_{\mathrm{Jive}}$:}
+  \begin{itemize}[nosep]
+    \item \emph{$R_F = 4$ ($R_f = 2$):} $s^{(2)}_0 = 2 d_0^5$ is constant entering $I_0$, and $M_I$'s row-0 symmetry $(2, 1, 1)$ cancels $+U - U = 0$ in $s^{(I_1)}_0$, auto-skipping \emph{both} $I_0$ and $I_1$ (4 rounds skipped total): $\deg_U = \mathbf{5^{R_P}}$ for $R_P \ge 2$ (\textbf{$125\times$} smaller than baseline $5^{R_P+3}$).
+    \item \emph{$R_F = 6$ ($R_f = 3$):} In $E_2$, $(U + A_2)^5 + (-U + B_2)^5$ cancels $+U^5 - U^5 = 0$ in lane $0$, giving $\deg_U(s^{(3)}) = (4, 5, 5)$ and $\deg_U = \mathbf{4\cdot 5^{R_P + 3}}$ for $R_P \ge 1$ (\textbf{$6.25\times$}, and $624$ at $R_P = 0$).
+    \item \emph{$R_F = 8$ ($R_f = 4$):} Opposite leading signs in $s^{(3)}_{1,2} = \pm U^5 + O(U^4)$ cancel $+U^{25} - U^{25} = 0$ in $E_3$, giving $\deg_U(s^{(4)}) = (24, 25, 25)$ and $\deg_U = \mathbf{24\cdot 5^{R_P + 4}}$ for $R_P \ge 1$ (\textbf{$125/24 \approx 5.21\times$} vs.\ baseline $5^{R_P + 7}$, and exact \textbf{$124/24 \approx 5.167\times$} even vs.\ lane-0 capacity $\CICO$-1 $x_0 = 0$ which has $\deg = 124\cdot 5^{R_P + 4}$; $15{,}624$ at $R_P = 0$).
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Exact Single-Line Preimage Probability and Guaranteed Collision Cost.}
+Because $b_0$ is uniquely fixed and $(0, 1, -1)$ is the unique eigenvector keeping $x_0$ constant, for a uniformly random fixed preimage target $h^* \in \F_p$, the single univariate line $f_U(U) = h^*$ yields a preimage with probability \textbf{$1 - e^{-1} \approx 63.2\%$} (falling back to the $124\cdot 5^{R_P + 4}$ 1-skip line on the remaining $36.8\%$ of worst-case targets). For \textbf{guaranteed 255-bit collisions}, pick random $U_1 \in \F_p$, set $h = f_U(U_1)$, and solve the deflated quotient polynomial
+\[
+  g(U) := \frac{f_U(U) - f_U(U_1)}{U - U_1} = 0 \qquad (\deg g = D - 1),
+\]
+which succeeds with probability $1 - e^{-1}$ per trial, incurring an expected \textbf{$(1 - e^{-1})^{-1} \approx 1.582\times$ ($+0.66$-bit)} trial factor. Under~\cite{cryptoeprint:2026/150}'s exact cost model $\mathcal{C}_{150}(D) = D\lg D\lg\lg D\lg(Dp)$ (calibrated to~\cite[Tables~2--3]{cryptoeprint:2026/150} within $0.04$ bits), $C_{\FF}$ at $R_F = 8, R_P = 41$ costs $2^{127.11}$ (preimage) and \textbf{$2^{127.77} < 2^{128}$} (guaranteed collision), advancing the $< 2^{128}$ frontier by $+1$ full partial round across all four published models (\cref{tab:bls3-sota}). (Note: HorizenLabs's Rust \texttt{MerkleTreeHash::compress} implements truncated sponge $P([x_0, x_1, 0])_0$ with fixed $x_2 = 0$, which corresponds to lane-2 $\CICO$-1 rather than $C_{\FF}$.)
+
+\subsection{Concrete vs.\ Ideal-Permutation Separation for \texorpdfstring{$M_C = M_E$}{M\_C = M\_E} and Genus-6 Tightness}
+\label{sec:bls3-mc-genus6}
+
+\begin{proposition}[Concrete $M_C = M_E$ Separation from ePrint~2023/323~\S3.1]
+\label{prop:bls3-mc-me}
+The feed-forward matrix invariance stated in~\cite[\S3.1]{cryptoeprint:2023/323} (and~\cite[\S2.1.2]{cryptoeprint:2025/954})---that $C'_{M_C}(x) = \Tr_1(P(x) + M_C x)$ has identical security to $C_{\FF}(x) = \Tr_1(P(x) + x)$ for any invertible $M_C$---holds in the \emph{ideal-permutation model} (where $P \circ M_C^{-1}$ is identically distributed to $P$), \textbf{but fails for concrete Poseidon2} $P(x) = \tilde{P}(M_E x)$ because choosing $M_C = M_E$ cancels the initial linear layer $M_E$ ($P(x) + M_E x = \tilde{P}(s^{(0)}) + s^{(0)}$). Pulling back from $s^{(2)} + c^{(2)} = (e_0^*, U, -U)^\top$ with $e_0^* := c^{(2)}_0 - c^{(2)}_1 - c^{(2)}_2$ keeps $s^{(0)}_0 = (M_E x)_0$ strictly constant while skipping \textbf{3 full rounds ($E_0, E_1, E_2$)} in $V = U^5$:
+\begin{itemize}[nosep,leftmargin=1.45em]
+  \item \emph{$R_F = 8, R_P \ge 1$:} $\deg_V = \mathbf{4\cdot 5^{R_P + 4}}$ (\textbf{$31.25\times$} vs.\ $5^{R_P+7}$), reaching \textbf{$R_P = 42$} ($2^{126.84}$ preimage, $2^{127.50} < 2^{128}$ guaranteed collision)---beating even Poseidon1-256 (\cref{tab:bls3-sota}).
+  \item \emph{$R_F = 6, R_P \ge 2$:} $I_0$ and $I_1$ additionally auto-skip (\textbf{5 rounds skipped}), giving $\deg_V = \mathbf{5^{R_P + 1}}$ (\textbf{$625\times$} reduction).
+\end{itemize}
+\end{proposition}
+
+\begin{theorem}[Riemann--Hurwitz Genus-6 Obstruction for 1-Variable Rational Pullback Skips]
+\label{thm:bls3-genus6}
+On $t = 3, \alpha = 5$ ($\mathrm{char}\,\F_p \neq 5$), no 1-variable \emph{rational pullback skip} (degree $1$ in the parameter after $E_2$) exists over $\overline{\F}_p$ for generic round constants on standard $M_C = I$ Poseidon2-256 or dense Cauchy-MDS Poseidon1-256:
+\begin{enumerate}[nosep,leftmargin=1.45em]
+  \item \emph{Weight-2 antidiagonal branch $(e_0, U, -U)$:} In Proposition~\ref{prop:bls3-mc-me}, $\gamma_1 + \gamma_2 = 0$ uniquely fixes $e_0^*$, leaving $s^{(0)}_1 + c^{(0)}_1 = Y_1$ and $s^{(0)}_2 + c^{(0)}_2 = Y_2$ governed by $Y_1^5 + Y_2^5 = \Delta^* := \delta_1^* + \delta_2^*$. On unmodified official HorizenLabs \texttt{RC3}, $\Delta^* = \texttt{0x3672959f1fc535dd...} \neq 0$, so $Y_1^5 + Y_2^5 = \Delta^* Z^5$ is a smooth projective Fermat curve of genus $g = (5-1)(5-2)/2 = \mathbf{6} > 0$, which by L{\"u}roth's theorem admits no non-constant rational parametrization; hence $x_0 = \tfrac{1}{4}(3 s^{(0)}_0 - s^{(0)}_1 - s^{(0)}_2)$ cannot be rational in $V = U^5$. Non-antidiagonal $(e_0, U, \mu U)$ ($\mu \neq -1$) fails $x_0 = \text{const}$ directly.
+  \item \emph{Weight-1 branch $(e_0, U, e_2)$:} Choosing $e_0 = c^{(2)}_0, e_2 = c^{(2)}_2$ makes $M_E^{-1}(0, U - c^{(2)}_1, 0) = \tfrac{U - c^{(2)}_1}{4}(-1, 3, -1)$ proportional, so $E_1^{-1}$ is rational with $s^{(1)} + c^{(1)} = T(-1, 3^{1/5}, -1)$, \emph{but} consumes both constants $(e_0, e_2)$, leaving zero free parameters to align the constant shift $-M_E^{-1} c^{(1)}$ at $E_0^{-1}$ (verified non-proportional on official \texttt{RC3}), again hitting a smooth genus-6 Fermat curve.
+  \item \emph{Poseidon1-256 ($t = 3$, Cauchy MDS):} Without a weight-2 eigenvector, skipping $E_2$ imposes two root-alignment conditions on $\le 1$ free constant, so Bariant et al.'s 2-round skip ($D = 5^{R_F - 2 + R_P}$) is tight for rational pullback skips.
+\end{enumerate}
+\emph{Scope note:} Theorem~\ref{thm:bls3-genus6} rules out 1-variable rational pullback skips, not higher-degree leading-term cancellation (indeed Theorem~\ref{thm:bls3-eigen} already achieves degree $4 < 5$ after $E_2$ via leading-term cancellation).
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\caption{Poseidon2-256 ($t = 3, \alpha = 5, R_F = 8$, HorizenLabs BLS12-381) max broken $R_P$ below $2^{128}$ across four published models: designer bound $D < 2^{128}$, ePrint~2026/150~\cite{cryptoeprint:2026/150}, BLS12-381 NTT Cantor--Zassenhaus ($1915 D\lg(2D)$), and ePrint~2025/1916~\cite{cryptoeprint:2025/1916} $D^{4/3}$ I/O bound.}
+\label{tab:bls3-sota}
+\footnotesize
+\setlength{\tabcolsep}{3.0pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Target \& Mode ($R_F = 8, t = 3$, BLS12-381) & Exact $D(R_P)$ ($R_P \ge 1$) & $D < 2^{128}$ & 2026/150~\cite{cryptoeprint:2026/150} & NTT & 2025/1916 I/O~\cite{cryptoeprint:2025/1916} & Guar.\ Coll.\ (2026/150) \\
+\midrule
+Poseidon1-256 $\CICO$-1 / Sponge / Comp (2-skip) & $5^{6 + R_P}$ & $49$ & $41$ ($2^{127.17}$) & $41$ & $34$ & $41$ ($2^{127.83}$) \\
+Poseidon2-256 $\CICO$-1 / Sponge (baseline 1-skip) & $5^{7 + R_P}$ & $48$ & $40$ ($2^{127.17}$) & $40$ & $33$ & $40$ ($2^{127.83}$) \\
+\textbf{Poseidon2-256 $C_{\FF}$ ($M_C{=}I$) \& Jive [Ours]} & $\mathbf{24\cdot 5^{4 + R_P}}$ & $\mathbf{49}$ & $\mathbf{41}$ ($2^{127.11}$) & $\mathbf{41}$ & $\mathbf{34}$ & $\mathbf{41}$ ($\mathbf{2^{127.77}}$) \\
+\textbf{Poseidon2-256 $C'_{M_E}$ ($M_C{=}M_E$) [Ours]} & $\mathbf{4\cdot 5^{4 + R_P}}$ & $\mathbf{50}$ & $\mathbf{42}$ ($2^{126.84}$) & $\mathbf{42}$ & $\mathbf{35}$ & $\mathbf{42}$ ($\mathbf{2^{127.50}}$) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Concrete Verified 255-Bit HorizenLabs BLS12-381 Witnesses}
+\label{sec:bls3-witnesses}
+
+We archive \textbf{8 concrete witness entries (13 distinct 255-bit inputs)} on 100\% unmodified official HorizenLabs {\small\texttt{POSEIDON2\_\allowbreak BLS\_3\_\allowbreak PARAMS}} in {\small\texttt{data/\allowbreak poseidon2\_\allowbreak bls3\_\allowbreak witnesses.json}}, verified bit-for-bit alongside all 192 \texttt{RC3} constants and the official HorizenLabs Rust KAT $[0, 1, 2]$ by our self-contained {\small\texttt{verify\_\allowbreak poseidon2\_\allowbreak bls3.py}} (\cref{tab:bls3-witnesses}). Our OpenMP C++17 solver {\small\texttt{code/\allowbreak solve\_\allowbreak poseidon2\_\allowbreak bls3.cpp}} uses recursive Cantor--Zassenhaus splitting to extract and verify all distinct roots, including both colliding inputs of $R_F = 6, R_P = 1$ ($3.20\,\mathrm{s}$) and \textbf{all 3 distinct inputs of the full-$R_F = 8, R_P = 0$ 3-way 255-bit multicollision} ($\deg = 15{,}624$, $11.69\,\mathrm{s}$ $X^p \bmod f$ on 4 cores; shared $x_0$ mapping to $h = \texttt{\small 0x0123...bcdf1}$):\\
+{\scriptsize\ttfamily
+x0          = 0x6ba676b0df633a59aa3acf073fe5e1743af2fcb2e803e776460127878a02e091\\
+root[0] x1  = 0x12d5cbd79a5fd08b1e823b14749795d095eecf48276a282b1b7eec32a9618686\\
+root[0] x2  = 0x3b783104158921dbb31c517446b5c7612cc2cf13db39f3c4d9301ce77941d7c8\\
+root[1] x1  = 0x248cf28dcc7e73f2f3a9756dfe7e5b4ddc4cf59abfe16f57c23ffd39ffa0f312\\
+root[1] x2  = 0x29c10a4de36a7e73ddf5171abccf01e3e664a8c142c2ac98326f0be023026b3c\\
+root[2] x1  = 0x419dfa57de59fdae77d17f84bc62f10c92069100ae73844d946e04e9534e1dcf\\
+root[2] x2  = 0x0cb00283d18ef4b859cd0d03feea6c2530ab0d5b543097a260410430cf55407f}
+
+\begin{table}[t]
+\centering
+\caption{All 8 concrete 255-bit witness entries (13 distinct inputs) verified bit-for-bit on 100\% unmodified official HorizenLabs \texttt{POSEIDON2\_BLS\_3\_PARAMS} by \texttt{verify\_poseidon2\_bls3.py}.}
+\label{tab:bls3-witnesses}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Mode \& Rounds & Exact $\deg$ & Baseline $\deg$ & Speedup & Distinct Inputs & Solver & Verified 255-Bit Property \\
+\midrule
+$C_{\FF}$ ($M_C{=}I$), $R_F{=}4, R_P{=}2$ & $25$ & $3{,}125$ & $125.00\times$ & $1$ & Python-NTT & 255b preimage \\
+$C_{\FF}$ ($M_C{=}I$), $R_F{=}4, R_P{=}3$ & $125$ & $15{,}625$ & $125.00\times$ & $2$ & Python-NTT & 255b preimage + \textbf{collision} \\
+$C_{\FF}$ ($M_C{=}I$), $R_F{=}4, R_P{=}4$ & $625$ & $78{,}125$ & $125.00\times$ & $1$ & Python-NTT & 255b preimage \\
+$C_{\FF}$ ($M_C{=}I$), $R_F{=}6, R_P{=}0$ & $624$ & $3{,}125$ & $5.01\times$ & $1$ & Python-NTT & 255b preimage \\
+$C_{\FF}$ ($M_C{=}I$), $R_F{=}6, R_P{=}1$ & $2{,}500$ & $15{,}625$ & $6.25\times$ & $2$ & C++17 ($3.2\,\mathrm{s}$) & 255b preimage + \textbf{collision} \\
+$C_{\FF}$ ($M_C{=}I$), \textbf{FULL $R_F{=}8, R_P{=}0$} & $\mathbf{15{,}624}$ & $78{,}125$ & $5.00\times$ & $\mathbf{3}$ & C++17 ($11.7\,\mathrm{s}$) & \textbf{Full-$R_F{=}8$ 3-way multicollision} \\
+\midrule
+$C'_{M_E}$ ($M_C{=}M_E$), $R_F{=}6, R_P{=}2$ & $125$ & $78{,}125$ & $625.00\times$ & $2$ & Python-NTT & 255b preimage + \textbf{collision} (5 rds skipped) \\
+$C'_{M_E}$ ($M_C{=}M_E$), $R_F{=}6, R_P{=}3$ & $625$ & $390{,}625$ & $625.00\times$ & $1$ & Python-NTT & 255b preimage (5 rds skipped) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+% ============================================================================
 \section{Experimental Verification, Degree Audits, and Concrete Witnesses}
 \label{sec:experiments}
 % ============================================================================
 
-All theoretical results are implemented and verified end-to-end in our standalone Python (\texttt{pytest}) and C++17 reproducibility suite archived alongside this manuscript.
+All theoretical results are implemented and verified end-to-end in our standalone Python (\texttt{pytest}, \texttt{verify\_pqpok\_ci.py}, and \texttt{verify\_poseidon2\_bls3.py}) and C++17 reproducibility suite archived alongside this manuscript.
 
 \subsection{Bit-for-Bit KAT Compliance and Exact Empirical Degree Verification}
 
 \begin{itemize}[leftmargin=1.45em,nosep]
-  \item \textbf{Five Official Bit-for-Bit KAT Matches:} Our pure reference implementations match all five official test vectors verbatim: Plonky3 Goldilocks $t = 8$ ({\small\texttt{test\_\allowbreak default\_\allowbreak goldilocks\_\allowbreak poseidon2\_\allowbreak width\_8}}), HorizenLabs Goldilocks $t = 12$ ({\small\texttt{poseidon2\_\allowbreak tests\_\allowbreak goldilocks::kats}}), Plonky3 {\small\texttt{default\_\allowbreak koalabear\_\allowbreak poseidon2\_16()}}, {\small\texttt{default\_\allowbreak mersenne31\_\allowbreak poseidon2\_16()}}, and {\small\texttt{default\_\allowbreak koalabear\_\allowbreak poseidon2\_24()}}.
+  \item \textbf{Six Official Bit-for-Bit KAT Matches:} Our pure reference implementations match all six official test vectors verbatim: Plonky3 Goldilocks $t = 8$ ({\small\texttt{test\_\allowbreak default\_\allowbreak goldilocks\_\allowbreak poseidon2\_\allowbreak width\_8}}), HorizenLabs Goldilocks $t = 12$ ({\small\texttt{poseidon2\_\allowbreak tests\_\allowbreak goldilocks::kats}}), HorizenLabs BLS12-381 $t = 3$ ({\small\texttt{POSEIDON2\_\allowbreak BLS\_3\_\allowbreak PARAMS}}, input $[0, 1, 2]$), Plonky3 {\small\texttt{default\_\allowbreak koalabear\_\allowbreak poseidon2\_16()}}, {\small\texttt{default\_\allowbreak mersenne31\_\allowbreak poseidon2\_16()}}, and {\small\texttt{default\_\allowbreak koalabear\_\allowbreak poseidon2\_24()}}.
   \item \textbf{Exact Empirical Resultant Degrees on Unmodified Plonky3 Poseidon2-31:} Using exact symbolic polynomial arithmetic over $\F_p[X]$ and forward finite differences on unmodified official round constants, we confirm exact degree drops from Theorem~\ref{thm:back-erasure-1b} + Theorem~\ref{thm:t16-rf2}:
   \begin{itemize}[nosep]
     \item \emph{KoalaBear-16 ($\mathrm{pair} = (1, 2)$):} $(R_F, R_P) = (4, 2)$ gives $\deg_X = 3$ (vs.\ $9$ without erasure) and $\deg(\Res_X) = 9$ (vs.\ $81$, with $I_0, I_1$ auto-skipped); $(4, 3)$ gives $(9, 27)$; $(4, 4)$ gives $(27, 81)$; $(6, 0)$ gives $(27, 729)$ (all $9\times$ smaller resultants than forward-only).
@@ -687,7 +987,7 @@ To obtain high-round concrete witnesses on 100\% unmodified official specificati
   \item \texttt{solve\_m31\_16.cpp} (Mersenne31 $t = 16$, non-2-adic $p = 2^{31} - 1$): branchless M31 arithmetic, 3-prime NTT + Garner CRT polynomial multiplication, and $O(N\log^2 N)$ consecutive Newton forward-difference interpolation.
 \end{itemize}
 
-\cref{tab:demos} lists all \textbf{25 verified concrete witness entries (39 distinct witness inputs)}, automatically generated by {\small\texttt{scripts/\allowbreak ingest\_\allowbreak witnesses.py}} and independently cross-checked by our zero-dependency verifier {\small\texttt{scripts/\allowbreak verify\_\allowbreak witnesses.py}} (including canonical SHA-256 record hashes and exact pre-final-S-box erasure invariants). Two precision notes warrant explicit emphasis:
+\cref{tab:demos} lists all \textbf{25 verified Poseidon2-64/31 collision and preimage witness entries (39 distinct witness inputs)}, automatically generated by {\small\texttt{scripts/\allowbreak ingest\_\allowbreak witnesses.py}} and independently cross-checked by our zero-dependency verifier {\small\texttt{scripts/\allowbreak verify\_\allowbreak witnesses.py}} (including canonical SHA-256 record hashes and exact pre-final-S-box erasure invariants); together with the \textbf{9 full 124-bit \texttt{DuplexChallenger} witnesses} (\cref{tab:pqpok-witnesses}) and \textbf{8 concrete 255-bit HorizenLabs BLS12-381 witnesses} (\cref{tab:bls3-witnesses}), this release archives \textbf{42 verified witness entries (61 distinct witness inputs)}. Two precision notes warrant explicit emphasis:
 \begin{enumerate}[leftmargin=1.45em,nosep]
   \item \emph{Full 256-bit vs.\ 128-bit projected Goldilocks collisions:} For $R_F = 2, R_P \in \{1, 2, 3, 4\}$, all four output equations are solved simultaneously, yielding \textbf{true full 256-bit collisions} ($C_{\FF}(x_1) = C_{\FF}(x_2) = h^*$ and $C_{\noFF}(x_1) = C_{\noFF}(x_2) = 0^4$). By contrast, the 7- and 8-round 2D-nullspace witnesses at $(R_F, R_P) = (2, 5)$ and $(2, 6)$ enforce two erased lanes, yielding \textbf{128-bit projected collisions} on both $C_{\FF}$ and $C_{\noFF}$.
   \item \emph{Goldilocks $R_F = 6, R_P = 0$ on pure Plonky3:} While pure HorizenLabs yielded 2 distinct verified witnesses on trial~1 ($1{,}760.7\,\mathrm{s}$ total: $1{,}238.2\,\mathrm{s}$ eval+PRS, $0.15\,\mathrm{s}$ interpolation, $522.1\,\mathrm{s}$ Half-GCD root-finding), pure Plonky3 confirmed the exact degree pair $(\deg_X, \deg(\Res_X)) = (2{,}401, 5{,}764{,}801)$ across 3 independent trials ($1{,}208$--$1{,}269\,\mathrm{s}$ eval+PRS each) with $0$ roots in $\F_p$ (consistent with the $e^{-3} \approx 5.0\%$ zero-root tail); we accordingly claim a concrete $(6, 0)$ witness only for pure HorizenLabs.
@@ -807,14 +1107,20 @@ $24$ & $6$ & $\Tr_8 = (0..7)$ & $\mathbf{4}$ & $(0, 6, 12, 18, 1, 7, 13, 19)$ & 
 \end{table}
 
 \paragraph{Actionable Design Guidance.}
-Deploying $M_4 \otimes P_k$ \emph{strictly paired with contiguous truncation} ($\Tr_4$ on $t = 8$, $\Tr_8$ on $t \ge 12$) eliminates both Theorem~\ref{thm:back-erasure-1a} and Theorem~\ref{thm:back-erasure-1b} at zero extra arithmetic cost; if arbitrary truncation masks or general $\CICO$ subsets must be protected, the final external matrix should be a dense $t\times t$ MDS matrix. For $t = 2$, every invertible $2\times 2$ final matrix with nonzero entries permits zero-DoF erasure on $\CICO$-1, so $t = 2$ designs must retain one additional full round.
+Deploying $M_4 \otimes P_k$ \emph{strictly paired with contiguous truncation} ($\Tr_4$ on $t = 8$, $\Tr_8$ on $t \ge 12$) eliminates both Theorem~\ref{thm:back-erasure-1a} and Theorem~\ref{thm:back-erasure-1b}---including block-difference erasure on \texttt{DuplexChallenger} $a_0 = a_1$ correlation intractability---at zero extra arithmetic cost; if arbitrary truncation masks or general $\CICO$ subsets must be protected, the final external matrix should be a dense $t\times t$ MDS matrix. For $t = 3$, avoiding $M_C = M_E$ in feed-forward compression prevents canceling the initial $M_E$ layer, and replacing $M_E = \circmat(2, 1, 1)$ with a $3\times 3$ MDS matrix lacking weight-2 eigenvectors eliminates Theorem~\ref{thm:bls3-eigen}. For $t = 2$, every invertible $2\times 2$ final matrix with nonzero entries permits zero-DoF erasure on $\CICO$-1, so $t = 2$ designs must retain one additional full round.
 
 % ============================================================================
 \section{Conclusion}
 \label{sec:conclusion}
 % ============================================================================
 
-We have shown that the Kronecker external layer $M_E = P_k \otimes M_4$ of Poseidon2 permits exact zero-degree-of-freedom erasure of the final full round $E_{R_F - 1}$ across \emph{all} widths $t = 4k \ge 8$ (via single-block binomial factorization on $t \in \{2, 8\}$ and block-difference cancellation $y^{(a)} - y^{(b)} = M_4(u^{(a)\circ\alpha} - u^{(b)\circ\alpha})$ on all $t = 4k \ge 8$). Composed with forward skipping, Two-Sided Full-Round Erasure advances the published algebraic attack frontier across both official Ethereum Foundation targets---Poseidon2-64 ($t = 8$) and Poseidon2-31 ($t = 16$ KoalaBear/M31 and Plonky3 $t = 24$)---delivering the first $R_F = 8$ 248-bit collision break on KoalaBear-16, the first $R_F = 6$ ($\omega = 2.81$) collision break on M31-16, $+2$ partial rounds on Goldilocks $R_F = 8$ collisions, $+4$ partial rounds over ePrint~2026/306 Lemma~5.5 on KoalaBear-24, exact $\alpha^{4\omega}$ ($+4$ partial rounds) \textsc{CheapLunch} Gr{\"o}bner-basis speedups on $\CICO$-4 and $\CICO$-8, and 25 bit-for-bit verified concrete witness entries reaching full $R_F = 8, R_P = 2$ (10 rounds) on Plonky3 KoalaBear ($t = 16, 24$) and $R_F = 6, R_P = 0$ ($\deg(\Res) = 5{,}764{,}801$) on 64-bit Goldilocks. While full-round deployments retain substantial security margins, our results tighten round-reduced algebraic bounds on real-world specifications and establish exact matrix--truncation pairings needed to eliminate zero-DoF final-round erasure in future Poseidon2 designs.
+We have presented a unified algebraic analysis of Poseidon2's external linear layer across \textbf{all three official Ethereum Foundation field families (256, 64, and 31 bits)}, \textbf{all standard widths $t \in \{2, 3, 8, 12, 16, 20, 24\}$}, and \textbf{all three EF Attack Reward Program properties}:
+\begin{enumerate}[nosep,leftmargin=1.45em]
+  \item \emph{Zero-DoF Final-Round Erasure ($t \in \{2, 8\}$ and all $t = 4k \ge 8$):} Single-block binomial factorization (Theorem~\ref{thm:back-erasure-1a}) and block-difference cancellation $y^{(a)} - y^{(b)} = M_4(u^{(a)\circ\alpha} - u^{(b)\circ\alpha})$ (Theorem~\ref{thm:back-erasure-1b}) advance collision, preimage, and \textsc{CheapLunch} Gr{\"o}bner-basis bounds across Poseidon2-64 and Poseidon2-31, delivering the first $R_F = 8$ 248-bit collision break on KoalaBear-16, the first $R_F = 6$ ($\omega = 2.81$) collision break on M31-16, $+2$ partial rounds on Goldilocks $R_F = 8$ collisions, $+4$ partial rounds over~\cite[Lemma~5.5]{cryptoeprint:2026/306} on KoalaBear-24, and exact $\alpha^{4\omega}$ ($+4$ partial rounds) \textsc{CheapLunch} speedups.
+  \item \emph{PQ-PoK / Fiat--Shamir Correlation Intractability (EF Property~\#3):} Under exact upstream Plonky3 \texttt{DuplexChallenger} semantics (LIFO squeezing and \texttt{num\_absorbed} length tags), composing arbitrary-fixed-capacity strict-sponge skips ($r_F = 1$ on $t = 16$; $r_F = 2, 3$ on $t = 24$, with exact $r_F = 3$ setup degrees $[3,3,3,3,9,9,9,9]$, B{\'e}zout $3^{12} = 531{,}441$, FGLM $2^{53.45}$) with Theorem~\ref{thm:back-erasure-1b} breaks $a_0 = a_1 \in \F_{p^4}$ up to $20/31$ rounds ($\omega = 2.81$, vs.\ $25/31$ in compression mode), $24/31$ rounds ($\omega = 2.37134$), and reaches the idealized $D_I^2$ ($\omega = 2.0, C = 1$) threshold at $31/31$ rounds ($123.627 < 123.955$ bits; $+2$ bits for $n = 4$ FGLM), while resolving Kalsta's (2026) open problem on KoalaBear-24 SumCheck and establishing the exact $25/30$-round Goldilocks-8 strict-sponge boundary.
+  \item \emph{Poseidon2-256 ($t = 3$, HorizenLabs BLS12-381):} Eigenvector skipping along $(0, 1, -1)$ skips $E_0, E_1$ in $C_{\FF}$ and Jive compression ($\deg_U = 24\cdot 5^{R_P+4}$ at $R_F = 8$, reaching $R_P = 41$ at $2^{127.77} < 2^{128}$ for guaranteed collisions), separates concrete $M_C = M_E$ ($31.25\times$, $R_P = 42$; $625\times$ at $R_F = 6$) from ideal-permutation invariance~\cite[\S3.1]{cryptoeprint:2023/323}, and proves 2-full-round rational pullback tightness via a genus-6 Fermat obstruction.
+\end{enumerate}
+All results are backed by 6 bit-for-bit official KATs and \textbf{42 concrete verified witness entries (61 distinct witness inputs)} across unmodified official Plonky3 and HorizenLabs specifications, together with exact matrix--truncation design guidance for future Poseidon2 deployments.
 
 \paragraph{Acknowledgments.}
 We thank {\`A}lex Rodr{\'i}guez Garc{\'i}a for his careful reading of v2 and for pointing out the partial ($s < 4$) $r_F = 3$ skip case and the Lemma~3.2 case distinction in Proposition~\ref{prop:rf3-zero}, which led to the refined official-RC $s = 3$ and 2-permutation sponge baselines in Tables~\ref{tab:headline} and~\ref{tab:sota-31}.

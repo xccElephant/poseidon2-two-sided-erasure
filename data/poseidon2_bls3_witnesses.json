@@ -1,0 +1,175 @@
+{
+  "spec": "HorizenLabs POSEIDON2_BLS_3_PARAMS (t=3, alpha=5, RF=8, RP=56, BLS12-381 Fr)",
+  "prime": "0x73eda753299d7d483339d80809a1d80553bda402fffe5bfeffffffff00000001",
+  "witnesses": [
+    {
+      "id": "hl-bls3-cff-rf4-rp2",
+      "mode": "C_FF",
+      "RF": 4,
+      "RP": 2,
+      "deg": 25,
+      "baseline_deg": 3125,
+      "target_h": "0x0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdf1",
+      "inputs": [
+        [
+          "0x6ba676b0df633a59aa3acf073fe5e1743af2fcb2e803e776460127878a02e091",
+          "0x23142a14bffe74c659a6887523d9416ffe05a39c2b5c028953eff02221b65934",
+          "0x2b39d2c6efea7da077f8041397741bc1c4abfabfd7481966a0bf18f800ed051a"
+        ]
+      ],
+      "solver": "Python-NTT",
+      "elapsed_sec": 0.918
+    },
+    {
+      "id": "hl-bls3-cff-rf4-rp3",
+      "mode": "C_FF",
+      "RF": 4,
+      "RP": 3,
+      "deg": 125,
+      "baseline_deg": 15625,
+      "target_h": "0x0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "inputs": [
+        [
+          "0x6ba676b0df633a59aa3acf073fe5e1743af2fcb2e803e776460127878a02e091",
+          "0x7092652302881c6b918a34ec5ed24ea9b285b20344d437790544b2d613688f0e",
+          "0x51a93f0bd6fe5343734e2fa4661ce68d63e9905bbdce4075ef6a56430f3acf41"
+        ],
+        [
+          "0x6ba676b0df633a59aa3acf073fe5e1743af2fcb2e803e776460127878a02e091",
+          "0x3bd34d24946b0df37fd146d9d5f453d86a5a4bf16538d263c193253f9404736d",
+          "0x127aafb71b7de47351cd45aee55909595857526a9d6b498c331be3da8e9eeae1"
+        ]
+      ],
+      "solver": "Python-NTT",
+      "elapsed_sec": 4.202
+    },
+    {
+      "id": "hl-bls3-cff-rf4-rp4",
+      "mode": "C_FF",
+      "RF": 4,
+      "RP": 4,
+      "deg": 625,
+      "baseline_deg": 78125,
+      "target_h": "0x0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "inputs": [
+        [
+          "0x6ba676b0df633a59aa3acf073fe5e1743af2fcb2e803e776460127878a02e091",
+          "0x23a3547aa0f6aedb33acec7ba3b37709ea530c426bcfd0d88b7c5b9f085e4773",
+          "0x2aaaa8610ef2438b9df1a00d1799e627d85e921996d44b176932ad7b1a4516db"
+        ]
+      ],
+      "solver": "Python-NTT",
+      "elapsed_sec": 37.889
+    },
+    {
+      "id": "hl-bls3-cff-rf6-rp0",
+      "mode": "C_FF",
+      "RF": 6,
+      "RP": 0,
+      "deg": 624,
+      "baseline_deg": 3125,
+      "target_h": "0x0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "inputs": [
+        [
+          "0x6ba676b0df633a59aa3acf073fe5e1743af2fcb2e803e776460127878a02e091",
+          "0x456b2ac7120a6d4d0d7f2bab556113d823e71806f294bc5d7396b28749a9a04b",
+          "0x08e2d2149dde8519c41f60dd65ec49599eca8655100f5f9281185692d8f9be03"
+        ]
+      ],
+      "solver": "Python-NTT",
+      "elapsed_sec": 38.19
+    },
+    {
+      "id": "hl-bls3-cff-rf6-rp1",
+      "mode": "C_FF",
+      "RF": 6,
+      "RP": 1,
+      "deg": 2500,
+      "baseline_deg": 15625,
+      "target_h": "0x0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "inputs": [
+        [
+          "0x6ba676b0df633a59aa3acf073fe5e1743af2fcb2e803e776460127878a02e091",
+          "0x11a899d2a9671871f17b769ef33dc848f89c495421bd7dcba221904227495d43",
+          "0x3ca563090681d9f4e02315e9c80f94e8ca155507e0e69e24528d78d7fb5a010b"
+        ],
+        [
+          "0x6ba676b0df633a59aa3acf073fe5e1743af2fcb2e803e776460127878a02e091",
+          "0x38b5dde284ceef22daacafb94f8089b5d53ddc7b2a93831fba876a07a772f55d",
+          "0x15981ef92b1a0343f6f1dccf6bccd37bed73c1e0d81098d03a279f127b3068f1"
+        ]
+      ],
+      "solver": "C++17",
+      "elapsed_sec": 3.2
+    },
+    {
+      "id": "hl-bls3-cff-rf8-rp0",
+      "mode": "C_FF",
+      "RF": 8,
+      "RP": 0,
+      "deg": 15624,
+      "baseline_deg": 78125,
+      "target_h": "0x0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdf1",
+      "inputs": [
+        [
+          "0x6ba676b0df633a59aa3acf073fe5e1743af2fcb2e803e776460127878a02e091",
+          "0x12d5cbd79a5fd08b1e823b14749795d095eecf48276a282b1b7eec32a9618686",
+          "0x3b783104158921dbb31c517446b5c7612cc2cf13db39f3c4d9301ce77941d7c8"
+        ],
+        [
+          "0x6ba676b0df633a59aa3acf073fe5e1743af2fcb2e803e776460127878a02e091",
+          "0x248cf28dcc7e73f2f3a9756dfe7e5b4ddc4cf59abfe16f57c23ffd39ffa0f312",
+          "0x29c10a4de36a7e73ddf5171abccf01e3e664a8c142c2ac98326f0be023026b3c"
+        ],
+        [
+          "0x6ba676b0df633a59aa3acf073fe5e1743af2fcb2e803e776460127878a02e091",
+          "0x419dfa57de59fdae77d17f84bc62f10c92069100ae73844d946e04e9534e1dcf",
+          "0x0cb00283d18ef4b859cd0d03feea6c2530ab0d5b543097a260410430cf55407f"
+        ]
+      ],
+      "solver": "C++17",
+      "elapsed_sec": 11.69
+    },
+    {
+      "id": "hl-bls3-cme-rf6-rp2",
+      "mode": "C_ME",
+      "RF": 6,
+      "RP": 2,
+      "deg": 125,
+      "baseline_deg": 78125,
+      "target_h": "0x6ac0179ca1613d75cde96d5f8009f5e9ad65a16489ad71f00123456889abcdf0",
+      "inputs": [
+        [
+          "0x503f9d9ff7b87d3f09245b95e2fa268325b9ab53312a8152a3df2d6d142b9039",
+          "0x4b7b227498d8f3f11886b1573d94008d116bfdca1f8e1e9b897aeda08f5225dd",
+          "0x68d478b69404f778b2c0646dad6cfa479d4bb4688439ab87933d92554f11c9c1"
+        ],
+        [
+          "0x0ef03f78d182c1487c24de5ce8f8a03143c57545afb2498545de7793b3f89473",
+          "0x07efb2c7f4cd424f8f582cca307451eced4d2312a0708385ea32666f45f718a2",
+          "0x4723560b31412676ef7a335c9b4c0580ddd7b335064afe39ee87853b58d2ce86"
+        ]
+      ],
+      "solver": "Python-NTT",
+      "elapsed_sec": 12.586
+    },
+    {
+      "id": "hl-bls3-cme-rf6-rp3",
+      "mode": "C_ME",
+      "RF": 6,
+      "RP": 3,
+      "deg": 625,
+      "baseline_deg": 390625,
+      "target_h": "0x6ac0179ca1613d75cde96d5f8009f5e9ad65a16489ad71f00123456889abcdef",
+      "inputs": [
+        [
+          "0x29dfa171a4867e179732811faea52a43b1876cd43cde966ea171f989f3bf0e06",
+          "0x42a26951c449293f46e15fd97ecda3f06bfb5f68b01be2df5cc7ecb7c4e0b30f",
+          "0x4a7f82e2e55b4331350f92cfcb3b775dd7632bc4dc45610cc4cafb055a5c40f4"
+        ]
+      ],
+      "solver": "Python-NTT",
+      "elapsed_sec": 75.732
+    }
+  ]
+}
